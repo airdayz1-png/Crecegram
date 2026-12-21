@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Crecegram — Mini App Cyberpunk</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-0: #060813;
+      --bg-1: #0c1124;
+      --glass: rgba(15, 22, 46, 0.72);
+      --glass-border: rgba(0, 245, 212, 0.24);
+      --cyan: #00f5d4;
+      --magenta: #ff2a85;
+      --violet: #7b61ff;
+      --text: #eef4ff;
+      --muted: #93a4c8;
+      --ok: #22e584;
+      --warn: #ffb703;
+      --err: #ff4d6d;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(0, 245, 212, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(255, 42, 133, 0.16), transparent 44%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 88px;
+    }
+
+    .app { max-width: 860px; margin: 0 auto; }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--violet));
+      opacity: 0.85;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .brand p { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pill.pro { border-color: var(--magenta); color: #ff9bc4; }
+
+    .config-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      color: var(--text);
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 10, 24, 0.75);
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 140ms ease, opacity 140ms ease, border-color 140ms ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.22), rgba(0, 187, 249, 0.22));
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-magenta {
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.25), rgba(123, 97, 255, 0.25));
+      border-color: var(--magenta);
+      color: #ffd0e4;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi { padding: 12px 14px; }
+    .kpi .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--cyan); }
+    .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+      transition: width 260ms ease;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tabs button.active {
+      border-color: var(--cyan);
+      background: rgba(0, 245, 212, 0.16);
+      color: var(--cyan);
+    }
+
+    .panel { padding: 16px; display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+
+    .card {
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 13, 30, 0.65);
+      margin-bottom: 10px;
+    }
+
+    .card h4 { margin: 0 0 8px; font-size: 0.96rem; color: var(--cyan); }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+
+    .banner-err {
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-color: var(--err);
+      color: #ffc2cd;
+      display: none;
+    }
+    .banner-err.show { display: block; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--cyan);
+      background: rgba(8, 14, 34, 0.95);
+      color: var(--text);
+      font-size: 0.84rem;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    .toast.err { border-color: var(--err); color: #ffc2cd; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header glass">
+      <div class="brand">
+        <h1>⚡ Crecegram</h1>
+        <p id="user-subtitle">Identidad automática por Telegram · Sin login</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill" id="pill-plan">FREE</span>
+        <span class="pill" id="pill-mode">explorer</span>
+        <button class="btn-cyan" id="btn-tour">🧭 Tour</button>
+        <button id="btn-close">Cerrar</button>
+      </div>
+    </div>
+
+    <div class="glass banner-err" id="auth-banner"></div>
+
+    <div class="config-bar glass">
+      <input id="api-base" type="url" placeholder="https://<project>.supabase.co/functions/v1/promo-miniapp-api" />
+      <button class="btn-cyan" id="btn-reload">Sincronizar</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi glass">
+        <div class="label">Monedas Internas</div>
+        <div class="val" id="kpi-coins">0</div>
+        <div class="sub">XTR = solo PRO / recargas</div>
+      </div>
+      <div class="kpi glass">
+        <div class="label">Nivel / Karma</div>
+        <div class="val" id="kpi-level">Lv.1</div>
+        <div class="sub" id="kpi-karma-sub">0 Karma · x1.00</div>
+        <div class="bar"><i id="bar-karma" style="width:0%"></i></div>
+      </div>
+      <div class="kpi glass">
+        <div class="label">Votos Hoy</div>
+        <div class="val" id="kpi-votes">0/1</div>
+        <div class="sub" id="kpi-favs">Favoritos: 0/10</div>
+      </div>
+      <div class="kpi glass">
+        <div class="label">Mis Canales</div>
+        <div class="val" id="kpi-channels">0</div>
+        <div class="sub" id="kpi-channels-sub">0 admin · 0 listas</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-tab="dir" class="active">📂 Directorio</button>
+      <button data-tab="fav">⭐ Favoritos</button>
+      <button data-tab="shop">🪙 Economía & P2P</button>
+      <button data-tab="owner">👑 Owner & Difusión</button>
+      <button data-tab="mod">⚖️ Moderación</button>
+      <button data-tab="ref">🤝 Afiliados</button>
+      <button data-tab="history">🧾 Facturas & Log</button>
+      <button data-tab="admin" id="tab-admin" style="display:none">🛡️ Super Admin</button>
+    </div>
+
+    <!-- Directorio -->
+    <section class="panel glass active" id="panel-dir">
+      <div class="row" style="margin-bottom:10px">
+        <select id="dir-category"><option value="">Todas las categorías</option></select>
+        <div class="pill-row">
+          <button id="dir-prev">⬅️ 3</button>
+          <span class="mono" id="dir-page">Pág 1</span>
+          <button id="dir-next">3 ➡️</button>
+        </div>
+      </div>
+      <div class="card" id="dir-records">Cargando récords...</div>
+      <div id="dir-list"></div>
+    </section>
+
+    <!-- Favoritos -->
+    <section class="panel glass" id="panel-fav">
+      <div class="grid-2">
+        <div>
+          <h3>Listas guardadas</h3>
+          <div id="fav-lists" class="muted">Sin listas guardadas.</div>
+        </div>
+        <div>
+          <h3>Canales guardados</h3>
+          <div id="fav-channels" class="muted">Sin canales guardados.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Economía & P2P -->
+    <section class="panel glass" id="panel-shop">
+      <div class="grid-2">
+        <div class="card">
+          <h3>⭐ Estrellas (XTR) — PRO y Recargas</h3>
+          <p class="muted">Se abren como factura nativa de Telegram desde el Bot.</p>
+          <div class="row">
+            <button class="btn-magenta" id="btn-xtr-pro">Activar PRO (XTR)</button>
+            <button class="btn-cyan" id="btn-xtr-coins">Recargar Monedas (XTR)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🧩 Ampliación Modular (Descuento Volumen)</h3>
+          <p class="muted">5% por cada 100 monedas base (tope 40%).</p>
+          <select id="mod-item"></select>
+          <div class="row" style="margin-top:8px">
+            <input id="mod-qty" type="number" min="1" max="20" value="1" style="width:90px" />
+            <span class="mono" id="mod-preview">Dto: 0%</span>
+            <button class="btn-cyan" id="btn-mod-buy">Comprar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>💸 Transferencia P2P (Solo remitentes PRO)</h3>
+        <p class="muted" id="p2p-hint">Destinatario puede ser FREE o PRO.</p>
+        <div class="row">
+          <input id="p2p-target" type="number" placeholder="telegram_id destino" />
+          <input id="p2p-amount" type="number" min="1" placeholder="Monedas" style="width:130px" />
+          <button class="btn-magenta" id="btn-p2p-send">Enviar P2P</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Owner & Difusión -->
+    <section class="panel glass" id="panel-owner">
+      <h3>📣 Difusión a Admins de Canales Vinculados</h3>
+      <p class="muted">GRATIS: 1 envío/día sin filtros avanzados · PRO: ilimitada con filtros.</p>
+      <div class="grid-2">
+        <input id="bcast-slug" placeholder="slug de tu lista (ej. crypto-vip)" />
+        <label class="row" style="justify-content:flex-start">
+          <input id="bcast-adv" type="checkbox" style="width:auto" />
+          <span>Filtros avanzados (PRO)</span>
+        </label>
+      </div>
+      <textarea id="bcast-msg" rows="3" placeholder="Mensaje para los admins de canales vinculados..." style="width:100%;margin-top:8px"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn-cyan" id="btn-bcast-send">Enviar difusión</button>
+        <select id="mode-select">
+          <option value="explorer">Modo: Explorador</option>
+          <option value="channel_admin">Modo: Admin de canal</option>
+          <option value="list_owner">Modo: Owner</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Moderación dual -->
+    <section class="panel glass" id="panel-mod">
+      <h3>⚖️ Moderación Dual, Apelaciones y Escalado</h3>
+      <p class="muted">
+        Owners/co-admins emiten <code>list_only</code> (exclusión automática a los 3 strikes sin borrar historial).
+        Solo Super Admin emite <code>global</code> o resuelve apelaciones.
+      </p>
+
+      <div class="card">
+        <h4>Emitir strike</h4>
+        <div class="grid-2">
+          <select id="mod-scope">
+            <option value="list_only">Alcance: list_only (Lista)</option>
+            <option value="global" id="opt-scope-global" disabled>Alcance: global (Super Admin)</option>
+          </select>
+          <input id="mod-target-id" type="number" placeholder="telegram_id objetivo" />
+          <input id="mod-list-id" placeholder="list_id (UUID, requerido en list_only)" />
+          <input id="mod-channel-id" placeholder="channel_id (UUID, opcional para 3 strikes)" />
+        </div>
+        <textarea id="mod-reason" rows="2" placeholder="Motivo del strike..." style="width:100%;margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn-magenta" id="btn-issue-strike">Emitir strike</button>
+          <button class="btn-cyan" id="btn-refresh-mod">Actualizar bandeja</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Apelar por respuesta al aviso (o ID de strike)</h4>
+        <div class="grid-2">
+          <input id="appeal-strike-id" placeholder="strike_id (UUID)" />
+          <input id="appeal-reply-msg-id" type="number" placeholder="ID mensaje respondido (opcional)" />
+        </div>
+        <textarea id="appeal-text" rows="2" placeholder="Argumentos de apelación..." style="width:100%;margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn-cyan" id="btn-send-appeal">Enviar apelación</button>
+          <button class="btn-magenta" id="btn-escalate-strike">🚨 Escalar al Super Admin</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Strikes y apelaciones</h4>
+        <div id="mod-strikes-list" class="muted">Abre la pestaña para cargar registros.</div>
+      </div>
+    </section>
+
+    <!-- Afiliados -->
+    <section class="panel glass" id="panel-ref">
+      <h3>🤝 Deep-Links por Entidad</h3>
+      <div id="ref-links" class="card mono">Cargando enlaces...</div>
+      <div class="card">
+        <h3>🏆 Top 100 Usuarios (EXP / Karma)</h3>
+        <div id="top-users"></div>
+      </div>
+    </section>
+
+    <!-- Facturas & Historial -->
+    <section class="panel glass" id="panel-history">
+      <div class="grid-2">
+        <div>
+          <h3>🧾 Mis Compras (Facturas)</h3>
+          <div id="invoices-list"></div>
+        </div>
+        <div>
+          <h3>🕒 Historial de Actividad</h3>
+          <div id="activity-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Super Admin -->
+    <section class="panel glass" id="panel-admin">
+      <h3>🛡️ Acciones Masivas de Monedas</h3>
+      <div class="row">
+        <input id="bulk-delta" type="number" placeholder="+100 o -50" style="width:150px" />
+        <input id="bulk-reason" placeholder="Motivo" />
+        <button class="btn-magenta" id="btn-bulk-run">Ejecutar</button>
+      </div>
+      <h3 style="margin-top:16px">📡 Super Configurador de Digests</h3>
+      <div id="digests-list"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.BackButton) {
+        tg.BackButton.show();
+        tg.BackButton.onClick(() => switchTab("dir"));
+      }
+    }
+
+    const STORAGE_KEY = "crecegram_api_base";
+    const apiInput = document.getElementById("api-base");
+    apiInput.value = localStorage.getItem(STORAGE_KEY) || "";
+
+    let state = {
+      me: null,
+      page: 0,
+      category: "",
+      catalog: [],
+      tourStep: 0,
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setAuthBanner(msg) {
+      const el = document.getElementById("auth-banner");
+      if (!msg) {
+        el.className = "glass banner-err";
+        el.textContent = "";
+        return;
+      }
+      el.className = "glass banner-err show";
+      el.textContent = msg;
+    }
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show" + (isErr ? " err" : "");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => (el.className = "toast"), 3000);
+    }
+
+    function getInitData() {
+      return tg?.initData || "";
+    }
+
+    async function api(path, opts = {}) {
+      const base = apiInput.value.trim().replace(/\/+$/, "");
+      if (!base) throw new Error("Configura la URL de promo-miniapp-api");
+      localStorage.setItem(STORAGE_KEY, base);
+
+      const res = await fetch(`${base}${path}`, {
+        ...opts,
+        headers: {
+          "Content-Type": "application/json",
+          "x-telegram-init-data": getInitData(),
+          ...(opts.headers || {}),
+        },
+      });
+
+      const rawText = await res.text();
+      let json = null;
+      try {
+        json = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        throw new Error(`HTTP_${res.status}`);
+      }
+
+      if (res.status === 403 && json?.error === "USER_BANNED") {
+        setAuthBanner("Tu cuenta está suspendida en Crecegram. Contacta con soporte.");
+        throw new Error("USER_BANNED");
+      }
+      if (res.status === 401) {
+        setAuthBanner("Sesión de Telegram no verificada. Reabre la Mini App desde el Bot.");
+        throw new Error(json?.error || "UNAUTHORIZED");
+      }
+      setAuthBanner("");
+
+      if (!res.ok || json?.ok === false) {
+        throw new Error(json?.error || `HTTP_${res.status}`);
+      }
+      return json.data;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
+      if (tab === "fav") loadFavorites().catch((e) => toast(e.message, true));
+      if (tab === "mod") loadModeration().catch((e) => toast(e.message, true));
+      if (tab === "history") loadHistory().catch((e) => toast(e.message, true));
+      if (tab === "ref") loadRankings().catch((e) => toast(e.message, true));
+      if (tab === "admin") loadAdmin().catch((e) => toast(e.message, true));
+    }
+
+    document.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function openBotInvoice(payload) {
+      const botUser = state.me?.deep_links?.user
+        ? new URL(state.me.deep_links.user).hostname === "t.me"
+          ? state.me.deep_links.user.split("/")[3]?.split("?")[0]
+          : ""
+        : "";
+      if (tg?.openTelegramLink && botUser) {
+        tg.openTelegramLink(`https://t.me/${botUser}?start=${encodeURIComponent(payload)}`);
+      } else {
+        toast(`Abre el Bot de Telegram y ejecuta /${payload}`);
+      }
+    }
+
+    function calcVolumeDiscount(base) {
+      if (!Number.isFinite(base) || base < 100) return 0;
+      return Math.min(Math.floor(base / 100) * 5, 40);
+    }
+
+    async function loadMe() {
+      const data = await api("/me");
+      state.me = data;
+      const u = data.user;
+      document.getElementById("user-subtitle").textContent =
+        `${u.first_name || "Usuario"} · ID ${u.telegram_id} · Sin login`;
+      const planEl = document.getElementById("pill-plan");
+      planEl.textContent = (u.effective_plan || "free").toUpperCase();
+      planEl.className = "pill" + (u.effective_plan === "pro" ? " pro" : "");
+      document.getElementById("pill-mode").textContent = u.view_mode;
+      document.getElementById("mode-select").value = u.view_mode;
+
+      document.getElementById("kpi-coins").textContent = u.coins_balance;
+      document.getElementById("kpi-level").textContent = `Lv.${u.level}/100`;
+      document.getElementById("kpi-karma-sub").textContent =
+        `${u.karma_points} Karma · x${data.level_progress.tier_multiplier}`;
+      document.getElementById("bar-karma").style.width = `${data.level_progress.karma_in_level}%`;
+
+      document.getElementById("kpi-votes").textContent =
+        `${data.vote_progress.used_today}/${data.vote_progress.limit_today}`;
+      document.getElementById("kpi-favs").textContent =
+        `Favoritos: ${data.favorites_progress.used}/${data.favorites_progress.limit}`;
+      document.getElementById("kpi-channels").textContent = data.channel_kpis.linked_channels;
+      document.getElementById("kpi-channels-sub").textContent =
+        `${data.channel_kpis.verified_bot_admin} admin · ${data.channel_kpis.owned_lists} listas`;
+
+      document.getElementById("p2p-hint").textContent =
+        u.effective_plan === "pro"
+          ? "PRO activo: puedes enviar monedas P2P a usuarios FREE o PRO."
+          : "Bloqueado: solo remitentes PRO pueden enviar monedas P2P.";
+      document.getElementById("btn-p2p-send").disabled = u.effective_plan !== "pro";
+
+      document.getElementById("tab-admin").style.display = u.is_super_admin ? "" : "none";
+      const optGlobal = document.getElementById("opt-scope-global");
+      if (optGlobal) optGlobal.disabled = !u.is_super_admin;
+
+      const dl = data.deep_links;
+      document.getElementById("ref-links").innerHTML = [
+        `Usuario: ${escapeHtml(dl.user)}`,
+        `Lista:   ${escapeHtml(dl.list_template)}`,
+        `Unirse:  ${escapeHtml(dl.join_template)}`,
+        `Canal:   ${escapeHtml(dl.channel_template)}`,
+      ].join("<br/>");
+    }
+
+    async function loadDirectory() {
+      const q = new URLSearchParams({
+        page: String(state.page),
+        ...(state.category ? { category: state.category } : {}),
+      });
+      const data = await api(`/directory?${q.toString()}`);
+
+      const catSel = document.getElementById("dir-category");
+      if (catSel.options.length <= 1 && data.categories?.length) {
+        for (const c of data.categories) {
+          const opt = document.createElement("option");
+          opt.value = c.slug;
+          opt.textContent = c.name;
+          catSel.appendChild(opt);
+        }
+      }
+
+      document.getElementById("dir-page").textContent = `Pág ${data.page + 1}`;
+      const rec = data.records || {};
+      document.getElementById("dir-records").innerHTML =
+        `<b>Récords:</b> ` +
+        `Vistas totales: ${escapeHtml(rec.most_total_views?.title || "—")} (${Number(rec.most_total_views?.total_views || 0)}) · ` +
+        `Semanal: ${escapeHtml(rec.most_weekly_views?.title || "—")} (${Number(rec.most_weekly_views?.weekly_views || 0)}) · ` +
+        `Favoritos: ${escapeHtml(rec.most_favorites?.title || "—")} (${Number(rec.most_favorites?.favorites_count || 0)})`;
+
+      const listEl = document.getElementById("dir-list");
+      listEl.innerHTML = "";
+      if (!data.items?.length) {
+        listEl.innerHTML = `<p class="muted">Sin listas en esta página.</p>`;
+        return;
+      }
+      for (const item of data.items) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="row">
+            <div>
+              <b>${item.is_featured ? "🌟 " : ""}${escapeHtml(item.title)}</b>
+              <span class="mono muted">(${escapeHtml(item.slug)})</span>
+            </div>
+            <span class="pill">👍 ${Number(item.votes_count || 0)} · ⭐ ${Number(item.favorites_count || 0)}</span>
+          </div>
+          <p class="muted" style="margin:6px 0">${escapeHtml(item.description || "Sin descripción")}</p>
+          <div class="row">
+            <button class="btn-cyan" data-vote-id="${escapeHtml(item.id)}">Votar +1</button>
+            <button data-fav-id="${escapeHtml(item.id)}">⭐ Favorito</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      }
+    }
+
+    document.getElementById("dir-list").addEventListener("click", async (e) => {
+      const voteBtn = e.target.closest("[data-vote-id]");
+      if (voteBtn) {
+        try {
+          await api(`/lists/${encodeURIComponent(voteBtn.dataset.voteId)}/vote`, { method: "POST" });
+          toast("Voto registrado");
+          await Promise.all([loadMe(), loadDirectory()]);
+        } catch (err) {
+          toast(err.message, true);
+        }
+        return;
+      }
+      const favBtn = e.target.closest("[data-fav-id]");
+      if (favBtn) {
+        try {
+          const r = await api("/favorites/toggle", {
+            method: "POST",
+            body: JSON.stringify({ kind: "list", target_id: favBtn.dataset.favId }),
+          });
+          toast(r.favorited ? "Añadido a favoritos" : "Eliminado de favoritos");
+          await loadMe();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      }
+    });
+
+    async function loadCatalog() {
+      const data = await api("/shop/catalog");
+      state.catalog = data.modular || [];
+      const sel = document.getElementById("mod-item");
+      sel.innerHTML = "";
+      for (const it of state.catalog) {
+        const opt = document.createElement("option");
+        opt.value = it.item_key;
+        opt.textContent = `${it.title} (${it.unit_base_coins} base)`;
+        sel.appendChild(opt);
+      }
+      updateModPreview();
+    }
+
+    function updateModPreview() {
+      const key = document.getElementById("mod-item").value;
+      const qty = Math.max(1, Number(document.getElementById("mod-qty").value || 1));
+      const item = state.catalog.find((i) => i.item_key === key);
+      if (!item) return;
+      const base = item.unit_base_coins * qty;
+      const dto = calcVolumeDiscount(base);
+      const finalAmt = base - Math.floor((base * dto) / 100);
+      document.getElementById("mod-preview").textContent = `Dto: ${dto}% · Final: ${finalAmt}`;
+    }
+
+    async function loadFavorites() {
+      const data = await api("/favorites");
+      document.getElementById("fav-lists").innerHTML =
+        data.lists?.length ? data.lists.map((x) => `<div class="card mono">${escapeHtml(x.list_id)}</div>`).join("") : "Sin listas.";
+      document.getElementById("fav-channels").innerHTML =
+        data.channels?.length ? data.channels.map((x) => `<div class="card mono">${escapeHtml(x.channel_id)}</div>`).join("") : "Sin canales.";
+    }
+
+    async function loadHistory() {
+      const [inv, act] = await Promise.all([api("/invoices"), api("/activity")]);
+      document.getElementById("invoices-list").innerHTML =
+        inv.items?.length
+          ? inv.items.map((i) => `<div class="card"><b>${escapeHtml(i.invoice_number)}</b> · ${escapeHtml(i.item_label)} (${Number(i.final_amount || 0)})</div>`).join("")
+          : `<p class="muted">Sin facturas.</p>`;
+      document.getElementById("activity-list").innerHTML =
+        act.items?.length
+          ? act.items.map((a) => `<div class="card">${escapeHtml(a.summary)}</div>`).join("")
+          : `<p class="muted">Sin movimientos.</p>`;
+    }
+
+    async function loadRankings() {
+      const data = await api("/rankings/users");
+      document.getElementById("top-users").innerHTML = (data.top || [])
+        .slice(0, 15)
+        .map((u, i) => `<div class="row card"><span>#${i + 1} ${escapeHtml(u.first_name || u.telegram_id)}</span><span class="mono">Lv.${Number(u.level || 1)} · ${Number(u.exp_points || 0)} EXP</span></div>`)
+        .join("");
+    }
+
+    async function loadAdmin() {
+      const data = await api("/admin/digests");
+      const wrap = document.getElementById("digests-list");
+      wrap.innerHTML = "";
+      for (const d of data.items || []) {
+        const card = document.createElement("div");
+        card.className = "card row";
+        card.innerHTML = `
+          <div><b>${escapeHtml(d.title)}</b> <span class="mono muted">(${escapeHtml(d.digest_mode)})</span></div>
+          <button class="btn-cyan" data-digest-mode="${escapeHtml(d.digest_mode)}" data-digest-next="${!d.is_enabled}">
+            ${d.is_enabled ? "Desactivar" : "Activar"}
+          </button>
+        `;
+        wrap.appendChild(card);
+      }
+    }
+
+    document.getElementById("digests-list").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-digest-mode]");
+      if (!btn) return;
+      try {
+        await api("/admin/digests", {
+          method: "PATCH",
+          body: JSON.stringify({
+            digest_mode: btn.dataset.digestMode,
+            is_enabled: btn.dataset.digestNext === "true",
+          }),
+        });
+        toast("Digest actualizado");
+        await loadAdmin();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    function renderModeration(data) {
+      const isAdmin = Boolean(data.is_super_admin || state.me?.user?.is_super_admin);
+      const optGlobal = document.getElementById("opt-scope-global");
+      if (optGlobal) optGlobal.disabled = !isAdmin;
+
+      const wrap = document.getElementById("mod-strikes-list");
+      const strikes = data.strikes || [];
+      if (!strikes.length) {
+        wrap.innerHTML = `<p class="muted">No hay strikes visibles para tu rol.</p>`;
+        return;
+      }
+
+      wrap.innerHTML = strikes.map((s) => `
+        <div class="card">
+          <div class="row">
+            <div>
+              <b>${s.scope === "global" ? "🌐 Global" : "📋 Lista"}</b> · <span class="mono">${escapeHtml(s.id)}</span>
+              <div class="muted">Objetivo: <span class="mono">${Number(s.target_telegram_id)}</span> · Motivo: ${escapeHtml(s.reason)}</div>
+            </div>
+            <span class="pill">${escapeHtml(s.status)}</span>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button data-appeal-prefill="${escapeHtml(s.id)}">↩️ Preparar apelación</button>
+            <button class="btn-magenta" data-escalate-id="${escapeHtml(s.id)}">🚨 Escalar</button>
+            ${isAdmin ? `
+              <button class="btn-cyan" data-resolve-id="${escapeHtml(s.id)}" data-decision="pardoned">Perdonar y retirar</button>
+              <button data-resolve-id="${escapeHtml(s.id)}" data-decision="kept">Mantener</button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadModeration() {
+      const data = await api("/moderation/strikes");
+      renderModeration(data);
+    }
+
+    async function escalateStrike(strikeId) {
+      try {
+        await api(`/moderation/strikes/${encodeURIComponent(strikeId)}/escalate`, {
+          method: "POST",
+          body: JSON.stringify({ note: "Escalado desde Mini App Crecegram" }),
+        });
+        toast("Escalado al Super Admin");
+        await loadModeration();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    document.getElementById("mod-strikes-list").addEventListener("click", async (e) => {
+      const prefillBtn = e.target.closest("[data-appeal-prefill]");
+      if (prefillBtn) {
+        document.getElementById("appeal-strike-id").value = prefillBtn.dataset.appealPrefill;
+        document.getElementById("appeal-text").focus();
+        toast("ID de strike cargado para apelar");
+        return;
+      }
+      const escBtn = e.target.closest("[data-escalate-id]");
+      if (escBtn) {
+        await escalateStrike(escBtn.dataset.escalateId);
+        return;
+      }
+      const resBtn = e.target.closest("[data-resolve-id]");
+      if (resBtn) {
+        try {
+          const decision = resBtn.dataset.decision;
+          await api(`/moderation/strikes/${encodeURIComponent(resBtn.dataset.resolveId)}/resolve`, {
+            method: "POST",
+            body: JSON.stringify({ decision, note: "Resuelto desde consola Super Admin" }),
+          });
+          toast(decision === "pardoned" ? "Strike perdonado y retirado" : "Strike mantenido");
+          await loadModeration();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      }
+    });
+
+    document.getElementById("btn-xtr-pro").addEventListener("click", () => openBotInvoice("pro"));
+    document.getElementById("btn-xtr-coins").addEventListener("click", () => openBotInvoice("recargar"));
+
+    document.getElementById("btn-refresh-mod").addEventListener("click", () =>
+      loadModeration().catch((e) => toast(e.message, true)),
+    );
+
+    document.getElementById("btn-issue-strike").addEventListener("click", async () => {
+      try {
+        const r = await api("/moderation/strikes", {
+          method: "POST",
+          body: JSON.stringify({
+            scope: document.getElementById("mod-scope").value,
+            target_telegram_id: Number(document.getElementById("mod-target-id").value),
+            list_id: document.getElementById("mod-list-id").value.trim() || null,
+            channel_id: document.getElementById("mod-channel-id").value.trim() || null,
+            reason: document.getElementById("mod-reason").value.trim(),
+          }),
+        });
+        toast(r.excluded_at_3_strikes ? "Strike emitido · Canal excluido a los 3 strikes" : "Strike emitido");
+        await loadModeration();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    document.getElementById("btn-send-appeal").addEventListener("click", async () => {
+      try {
+        const strikeId = document.getElementById("appeal-strike-id").value.trim();
+        const replyId = Number(document.getElementById("appeal-reply-msg-id").value || 0) || null;
+        const appealText = document.getElementById("appeal-text").value.trim();
+        await api(`/moderation/strikes/${encodeURIComponent(strikeId)}/appeal`, {
+          method: "POST",
+          body: JSON.stringify({ appeal_text: appealText, reply_message_id: replyId }),
+        });
+        toast("Apelación enviada");
+        await loadModeration();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    document.getElementById("btn-escalate-strike").addEventListener("click", () => {
+      const strikeId = document.getElementById("appeal-strike-id").value.trim();
+      if (!strikeId) return toast("Indica un strike_id", true);
+      escalateStrike(strikeId);
+    });
+
+    document.getElementById("btn-reload").addEventListener("click", async () => {
+      try {
+        await Promise.all([loadMe(), loadDirectory(), loadCatalog()]);
+        toast("Sincronizado con Crecegram");
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    document.getElementById("dir-category").addEventListener("change", (e) => {
+      state.category = e.target.value;
+      state.page = 0;
+      loadDirectory().catch((err) => toast(err.message, true));
+    });
+    document.getElementById("dir-prev").addEventListener("click", () => {
+      state.page = Math.max(0, state.page - 1);
+      loadDirectory().catch((err) => toast(err.message, true));
+    });
+    document.getElementById("dir-next").addEventListener("click", () => {
+      state.page += 1;
+      loadDirectory().catch((err) => toast(err.message, true));
+    });
+
+    document.getElementById("mod-item").addEventListener("change", updateModPreview);
+    document.getElementById("mod-qty").addEventListener("input", updateModPreview);
+
+    document.getElementById("btn-mod-buy").addEventListener("click", async () => {
+      try {
+        await api("/shop/modular-buy", {
+          method: "POST",
+          body: JSON.stringify({
+            item_key: document.getElementById("mod-item").value,
+            quantity: Number(document.getElementById("mod-qty").value || 1),
+          }),
+        });
+        toast("Ampliación aplicada");
+        await loadMe();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    document.getElementById("btn-p2p-send").addEventListener("click", async () => {
+      try {
+        await api("/wallet/p2p", {
+          method: "POST",
+          body: JSON.stringify({
+            recipient_telegram_id: Number(document.getElementById("p2p-target").value),
+            amount: Number(document.getElementById("p2p-amount").value),
+          }),
+        });
+        toast("Transferencia P2P enviada");
+        await loadMe();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    document.getElementById("btn-bcast-send").addEventListener("click", async () => {
+      try {
+        const slug = document.getElementById("bcast-slug").value.trim();
+        const message = document.getElementById("bcast-msg").value.trim();
+        const advanced_filters = document.getElementById("bcast-adv").checked;
+        const r = await api(`/lists/${encodeURIComponent(slug)}/broadcast`, {
+          method: "POST",
+          body: JSON.stringify({ message, advanced_filters }),
+        });
+        toast(`Difusión enviada a ${r.sent_count} admins`);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    document.getElementById("mode-select").addEventListener("change", async (e) => {
+      try {
+        await api("/me/mode", { method: "PATCH", body: JSON.stringify({ view_mode: e.target.value }) });
+        toast("Modo actualizado");
+        await loadMe();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    document.getElementById("btn-bulk-run").addEventListener("click", async () => {
+      try {
+        const r = await api("/admin/bulk-coins", {
+          method: "POST",
+          body: JSON.stringify({
+            delta_coins: Number(document.getElementById("bulk-delta").value),
+            reason: document.getElementById("bulk-reason").value.trim(),
+          }),
+        });
+        toast(`Acción masiva aplicada a ${r.affected_count} usuarios`);
+        await loadMe();
+      } catch (e) {
+        toast(e.message, true);
+      }
+    });
+
+    const TOUR_STEPS = [
+      { tab: "dir", msg: "Tour 1/4: Directorio paginado 3 en 3, récords y voto anti-autovoto." },
+      { tab: "shop", msg: "Tour 2/4: XTR solo PRO/recargas, ampliación modular con dto. y P2P PRO." },
+      { tab: "mod", msg: "Tour 3/4: Moderación dual (3 strikes auto-excluyen), apelaciones y escalado." },
+      { tab: "owner", msg: "Tour 4/4: Difusión de Owners y cambio de modo en caliente." },
+    ];
+
+    document.getElementById("btn-tour").addEventListener("click", () => {
+      const step = TOUR_STEPS[state.tourStep % TOUR_STEPS.length];
+      state.tourStep += 1;
+      switchTab(step.tab);
+      toast(step.msg);
+    });
+    document.getElementById("btn-close").addEventListener("click", () => tg?.close?.());
+
+    if (apiInput.value) {
+      Promise.all([loadMe(), loadDirectory(), loadCatalog()]).catch((e) => toast(e.message, true));
+    }
+  </script>
+</body>
+</html>
