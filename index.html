@@ -60,6 +60,21 @@
       padding: 14px 14px calc(108px + var(--safe-bottom));
     }
 
+    /* Respuesta visual por modo de vista */
+    .app-shell[data-view-mode="channel_admin"] .hero-card {
+      border-color: rgba(57, 255, 20, 0.32);
+    }
+
+    .app-shell[data-view-mode="list_owner"] .hero-card {
+      border-color: rgba(255, 42, 133, 0.42);
+    }
+
+    .mode-hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--neon-cyan);
+    }
+
     /* Cabecera Cyberpunk con avatar Telegram y badge de plan */
     .cyber-header {
       position: sticky;
@@ -236,6 +251,7 @@
       background: var(--bg-panel);
       border: 1px solid rgba(0, 245, 255, 0.22);
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.25s ease, opacity 0.25s ease;
     }
 
     .hero-card + .hero-card {
@@ -710,7 +726,7 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" data-view-mode="explorer">
     <!-- Cabecera fija con identidad de Telegram + plan activo -->
     <header class="cyber-header">
       <div class="user-cluster">
@@ -773,10 +789,11 @@
           <button class="mode-btn" type="button" data-mode="channel_admin">Admin Canal</button>
           <button class="mode-btn" type="button" data-mode="list_owner">Owner Lista</button>
         </div>
+        <div id="modeHint" class="mode-hint">Modo Explorador: Enfocado en directorio, votos diarios y favoritos.</div>
 
         <div class="action-row">
           <button id="refreshBtn" class="btn-neon" type="button">Actualizar datos</button>
-          <button class="btn-neon secondary" type="button" data-nav="directory">Explorar directorio</button>
+          <button id="modeCtaBtn" class="btn-neon secondary" type="button" data-nav="directory">Explorar directorio</button>
           <button id="copyRefBtn" class="btn-ghost" type="button">Copiar enlace referido</button>
         </div>
       </div>
@@ -809,7 +826,7 @@
         </div>
       </div>
 
-      <div class="hero-card">
+      <div id="ownerBroadcastCard" class="hero-card">
         <h3 class="cyber-title">Difusión de Owner</h3>
         <p class="cyber-subtitle">Envía un aviso a los administradores de canales vinculados a tu lista.</p>
         <div class="form-grid">
@@ -987,6 +1004,27 @@
       const SUPABASE_PROJECT_REF = "rmdsbrvzinupahjlmcde";
       const API_ENDPOINT = `https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/promo-miniapp-api`;
 
+      const MODE_META = {
+        explorer: {
+          label: "Explorador",
+          hint: "Enfocado en directorio, votos diarios y favoritos.",
+          ctaText: "Explorar directorio",
+          ctaNav: "directory",
+        },
+        channel_admin: {
+          label: "Admin Canal",
+          hint: "Enfocado en canales vinculados y estado del bot.",
+          ctaText: "Ver mis canales",
+          ctaNav: "channels",
+        },
+        list_owner: {
+          label: "Owner Lista",
+          hint: "Enfocado en campañas y difusión a administradores.",
+          ctaText: "Abrir difusión owner",
+          ctaNav: "campaigns",
+        },
+      };
+
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
         tg.ready();
@@ -1107,11 +1145,35 @@
         document.getElementById("sendP2pBtn").disabled = !isPro;
       }
 
-      function applyViewMode(mode) {
-        appState.viewMode = mode || "explorer";
+      function applyViewMode(mode, shouldNavigate = false) {
+        const safeMode = MODE_META[mode] ? mode : "explorer";
+        appState.viewMode = safeMode;
+
+        const shell = document.querySelector(".app-shell");
+        if (shell) shell.setAttribute("data-view-mode", safeMode);
+
         document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.mode === appState.viewMode);
+          btn.classList.toggle("active", btn.dataset.mode === safeMode);
         });
+
+        const meta = MODE_META[safeMode];
+        const hintEl = document.getElementById("modeHint");
+        if (hintEl) hintEl.textContent = `Modo ${meta.label}: ${meta.hint}`;
+
+        const ctaBtn = document.getElementById("modeCtaBtn");
+        if (ctaBtn) {
+          ctaBtn.textContent = meta.ctaText;
+          ctaBtn.dataset.nav = meta.ctaNav;
+        }
+
+        const ownerCard = document.getElementById("ownerBroadcastCard");
+        if (ownerCard) {
+          ownerCard.style.opacity = safeMode === "list_owner" ? "1" : "0.72";
+        }
+
+        if (shouldNavigate) {
+          navigateTo(meta.ctaNav);
+        }
       }
 
       function applySuperAdminVisibility(isAdmin) {
@@ -1212,7 +1274,7 @@
           if (!initData) return;
           try {
             const res = await apiRequest("/me/mode", { method: "PATCH", body: { view_mode: mode } });
-            applyViewMode(res.view_mode || mode);
+            applyViewMode(res.view_mode || mode, true);
             showBanner(`Modo actualizado a ${appState.viewMode}`, true);
             setTimeout(hideBanner, 1800);
           } catch (err) {
@@ -1661,7 +1723,7 @@
             profile.effective_plan || profile.plan_tier || payload.plan_tier || "free",
           );
 
-          applyViewMode(profile.view_mode || "explorer");
+          applyViewMode(profile.view_mode || "explorer", false);
           applySuperAdminVisibility(Boolean(profile.is_super_admin));
 
           document.getElementById("metricKarma").textContent = String(profile.karma_points ?? profile.karma ?? payload.karma ?? "0");
@@ -1686,7 +1748,7 @@
               appState.user = me.user;
               appState.deepLinks = me.deep_links || null;
               applyPlanBadge(me.user.effective_plan || me.user.plan_tier || "free");
-              applyViewMode(me.user.view_mode || "explorer");
+              applyViewMode(me.user.view_mode || "explorer", false);
               applySuperAdminVisibility(Boolean(me.user.is_super_admin));
               document.getElementById("metricCoins").textContent = String(me.user.coins_balance ?? "0");
               if (me.vote_progress) {
