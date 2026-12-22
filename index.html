@@ -302,6 +302,13 @@
       margin-top: 14px;
     }
 
+    .metrics-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
     .metric-box {
       padding: 14px 12px;
       border-radius: 16px;
@@ -323,6 +330,39 @@
       font-weight: 800;
       color: var(--neon-cyan);
       text-shadow: 0 0 14px rgba(0, 245, 255, 0.35);
+    }
+
+    .level-bar-wrap {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(157, 78, 221, 0.32);
+    }
+
+    .level-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .level-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .level-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet), var(--neon-pink));
+      transition: width 0.35s ease;
     }
 
     .data-list {
@@ -583,6 +623,39 @@
       margin-top: 2px;
     }
 
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot-chip {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 0.76rem;
+    }
+
+    .slot-chip strong {
+      display: block;
+      font-size: 1rem;
+      color: var(--neon-lime);
+      margin-top: 3px;
+    }
+
+    .link-preview {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(6, 9, 20, 0.9);
+      border: 1px solid rgba(0, 245, 255, 0.2);
+      font-size: 0.78rem;
+      color: var(--neon-cyan);
+      word-break: break-all;
+    }
+
     /* Barra inferior pegajosa tipo app móvil + desplegable de secciones secundarias */
     .dock-backdrop {
       position: fixed;
@@ -783,6 +856,20 @@
           </div>
         </div>
 
+        <div class="level-bar-wrap">
+          <div class="level-bar-meta">
+            <strong id="levelTitle" style="color:var(--text-main);">Nivel 1/100</strong>
+            <span id="karmaMultPill" class="pill-neon">Mult. x1.00</span>
+          </div>
+          <div class="level-track">
+            <div id="levelProgressFill" class="level-fill"></div>
+          </div>
+          <div class="level-bar-meta" style="margin-top:8px;margin-bottom:0;">
+            <span id="proExpiryText">Plan base</span>
+            <span id="verifiedRefsText">Referidos: 0</span>
+          </div>
+        </div>
+
         <h3 class="section-kicker">Selector de modo</h3>
         <div class="mode-switch" role="group" aria-label="Modo de vista">
           <button class="mode-btn active" type="button" data-mode="explorer">Explorador</button>
@@ -795,6 +882,26 @@
           <button id="refreshBtn" class="btn-neon" type="button">Actualizar datos</button>
           <button id="modeCtaBtn" class="btn-neon secondary" type="button" data-nav="directory">Explorar directorio</button>
           <button id="copyRefBtn" class="btn-ghost" type="button">Copiar enlace referido</button>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3 class="cyber-title">Afiliados y Deep-Links</h3>
+        <p class="cyber-subtitle">Genera enlaces con atribución compatible con <code>ref_</code>, <code>list_</code> y <code>ch_</code> del webhook.</p>
+        <div class="form-grid">
+          <div class="form-row-2">
+            <select id="refKindSelect" class="cyber-select">
+              <option value="user">Usuario (ref_id)</option>
+              <option value="list">Lista (list_slug_ref_id)</option>
+              <option value="channel">Canal (ch_id_ref_id)</option>
+            </select>
+            <input id="refTargetInput" class="cyber-input" type="text" placeholder="Slug lista o ID canal (si aplica)" />
+          </div>
+          <div id="refLinkPreview" class="link-preview">Sin ID de Telegram detectado</div>
+          <div class="action-row" style="margin-top:4px;">
+            <button id="copyCustomRefBtn" class="btn-mini" type="button">Copiar deep-link</button>
+            <button id="shareCustomRefBtn" class="btn-ghost" type="button">Compartir en Telegram</button>
+          </div>
         </div>
       </div>
     </section>
@@ -894,6 +1001,9 @@
           </div>
         </div>
 
+        <h3 class="section-kicker">Slots extra activos</h3>
+        <div id="extraSlotsGrid" class="slots-grid"></div>
+
         <h3 class="section-kicker">Tienda modular (monedas internas)</h3>
         <div class="form-row-2">
           <input id="modularQtyInput" class="cyber-input" type="number" min="1" max="20" value="1" placeholder="Cantidad (1-20)" />
@@ -901,7 +1011,7 @@
         </div>
         <div id="modularCatalogList" class="data-list"></div>
 
-        <h3 class="section-kicker">Catálogo XTR (referencia Telegram Stars)</h3>
+        <h3 class="section-kicker">Catálogo XTR (Telegram Stars)</h3>
         <div id="xtrCatalogList" class="data-list"></div>
 
         <h3 class="section-kicker">Transferencia P2P (solo Plan PRO)</h3>
@@ -1003,6 +1113,18 @@
     (function () {
       const SUPABASE_PROJECT_REF = "rmdsbrvzinupahjlmcde";
       const API_ENDPOINT = `https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/promo-miniapp-api`;
+      const BOT_USERNAME = "CreceGramBot";
+
+      const XTR_PRO_PLANS = [
+        { key: "pro_1m", label: "Crecegram PRO (30 días)", stars: 250, days: 30, payload: "pro:pro_1m" },
+        { key: "pro_3m", label: "Crecegram PRO (90 días)", stars: 650, days: 90, payload: "pro:pro_3m" },
+      ];
+
+      const XTR_COIN_PACKS = [
+        { key: "coins_100", label: "Pack 100 Monedas", stars: 100, coins: 100, payload: "coins:coins_100" },
+        { key: "coins_500", label: "Pack 500 Monedas", stars: 450, coins: 500, payload: "coins:coins_500" },
+        { key: "coins_1200", label: "Pack 1.200 Monedas", stars: 990, coins: 1200, payload: "coins:coins_1200" },
+      ];
 
       const MODE_META = {
         explorer: {
@@ -1053,6 +1175,30 @@
           loading: false,
         },
       };
+
+      function haptic(type = "selection") {
+        const hf = tg && tg.HapticFeedback;
+        if (!hf) return;
+        try {
+          if (type === "success" || type === "error") {
+            hf.notificationOccurred(type);
+          } else {
+            hf.selectionChanged();
+          }
+        } catch {
+          // Ignorar en clientes sin soporte
+        }
+      }
+
+      function computeLevelFromKarma(karma) {
+        return Math.min(100, Math.max(1, Math.floor(Math.max(0, Number(karma) || 0) / 100) + 1));
+      }
+
+      function getKarmaTierMultiplier(level, isPro) {
+        const tier = Math.floor(Math.max(0, level - 1) / 10);
+        const baseMult = 1 + tier * 0.25;
+        return Number((baseMult * (isPro ? 2 : 1)).toFixed(2));
+      }
 
       function unwrapApi(payload) {
         if (!payload || typeof payload !== "object") return {};
@@ -1143,6 +1289,44 @@
           : "Cuota base activa. Actualiza a Plan Pro para habilitar P2P y ampliar límites.";
 
         document.getElementById("sendP2pBtn").disabled = !isPro;
+        renderLevelAndSlots();
+      }
+
+      function renderLevelAndSlots() {
+        const u = appState.user || {};
+        const karma = Number(u.karma_points ?? u.karma ?? 0);
+        const level = Number(u.level) || computeLevelFromKarma(karma);
+        const isPro = appState.effectivePlan === "pro";
+        const mult = getKarmaTierMultiplier(level, isPro);
+        const intoLevel = Math.max(0, karma % 100);
+
+        document.getElementById("levelTitle").textContent = `Nivel ${level}/100`;
+        document.getElementById("karmaMultPill").textContent = `Mult. x${mult.toFixed(2)}`;
+        document.getElementById("levelProgressFill").style.width = `${Math.min(100, intoLevel)}%`;
+
+        const refs = Number(u.verified_referrals ?? 0);
+        document.getElementById("verifiedRefsText").textContent = `Referidos: ${refs}`;
+
+        const expText = document.getElementById("proExpiryText");
+        if (isPro && u.pro_expires_at) {
+          const d = new Date(u.pro_expires_at);
+          expText.textContent = Number.isNaN(d.getTime())
+            ? "PRO activo"
+            : `PRO hasta ${d.toLocaleDateString("es-ES")}`;
+        } else {
+          expText.textContent = isPro ? "PRO activo" : "Plan base";
+        }
+
+        const slotDefs = [
+          { label: "Favoritos", val: u.extra_fav_slots ?? 0 },
+          { label: "Votos/día", val: u.extra_daily_votes ?? 0 },
+          { label: "Canales", val: u.extra_linked_channel_slots ?? 0 },
+          { label: "Entradas", val: u.extra_join_slots ?? 0 },
+          { label: "Listas", val: u.extra_list_slots ?? 0 },
+        ];
+        document.getElementById("extraSlotsGrid").innerHTML = slotDefs
+          .map((s) => `<div class="slot-chip"><span>+${escapeHtml(s.label)}</span><strong>+${Number(s.val) || 0}</strong></div>`)
+          .join("");
       }
 
       function applyViewMode(mode, shouldNavigate = false) {
@@ -1197,6 +1381,7 @@
 
       function navigateTo(sectionKey) {
         if (sectionKey === "admin" && !appState.isSuperAdmin) return;
+        haptic("selection");
 
         document.querySelectorAll(".view-section").forEach((sec) => {
           const active = sec.id === `sec-${sectionKey}`;
@@ -1244,6 +1429,7 @@
         bannerText.textContent = msg;
         banner.classList.toggle("ok", isOk);
         banner.classList.add("visible");
+        haptic(isOk ? "success" : "error");
       }
 
       function hideBanner() {
@@ -1274,7 +1460,9 @@
           if (!initData) return;
           try {
             const res = await apiRequest("/me/mode", { method: "PATCH", body: { view_mode: mode } });
-            applyViewMode(res.view_mode || mode, true);
+            const nextMode = res.view_mode || mode;
+            if (appState.user) appState.user.view_mode = nextMode;
+            applyViewMode(nextMode, true);
             showBanner(`Modo actualizado a ${appState.viewMode}`, true);
             setTimeout(hideBanner, 1800);
           } catch (err) {
@@ -1331,7 +1519,7 @@
           .map(
             (c) => `
             <div class="record-card">
-              <small>${c.label}</small>
+              <small>${escapeHtml(c.label)}</small>
               <strong>${escapeHtml(c.item.title || c.item.slug || "Lista")}</strong>
               <span>${escapeHtml(c.metric(c.item))}</span>
             </div>`,
@@ -1500,6 +1688,29 @@
       }
       document.getElementById("modularQtyInput").addEventListener("input", calcDiscountPreview);
 
+      async function requestXtrInvoice(item) {
+        if (!initData) {
+          showBanner("Abre desde Telegram para solicitar facturas XTR.");
+          return;
+        }
+        try {
+          await apiRequest("/shop/xtr-invoice", {
+            method: "POST",
+            body: { item_key: item.key, payload: item.payload },
+          });
+          showBanner(`Factura XTR enviada al chat (${item.label})`, true);
+          setTimeout(hideBanner, 2400);
+        } catch {
+          const cmd = item.key.startsWith("pro_") ? "pro" : "recargar";
+          const botUrl = `https://t.me/${BOT_USERNAME}?start=${cmd}`;
+          if (tg && typeof tg.openTelegramLink === "function") {
+            tg.openTelegramLink(botUrl);
+          } else {
+            showBanner(`Usa /${cmd} en @${BOT_USERNAME} para pagar con Stars`, true);
+          }
+        }
+      }
+
       async function loadShopCatalog() {
         if (!initData) return;
         calcDiscountPreview();
@@ -1524,11 +1735,44 @@
           });
 
           const xtr = cat.xtr || {};
-          const xtrItems = [
-            ...(xtr.pro_plans || []).map((p) => ({ title: p.label, subtitle: `${p.days} días PRO`, badge: `${p.stars} ⭐` })),
-            ...(xtr.coin_packs || []).map((c) => ({ title: c.label, subtitle: `+${c.coins} monedas`, badge: `${c.stars} ⭐` })),
+          const proPlans = Array.isArray(xtr.pro_plans) && xtr.pro_plans.length ? xtr.pro_plans : XTR_PRO_PLANS;
+          const coinPacks = Array.isArray(xtr.coin_packs) && xtr.coin_packs.length ? xtr.coin_packs : XTR_COIN_PACKS;
+          const xtrEl = document.getElementById("xtrCatalogList");
+
+          const rows = [
+            ...proPlans.map((p) => ({
+              key: p.key || "pro_1m",
+              payload: p.payload || `pro:${p.key || "pro_1m"}`,
+              label: p.label,
+              sub: `${p.days} días PRO`,
+              badge: `${p.stars} ⭐`,
+            })),
+            ...coinPacks.map((c) => ({
+              key: c.key || "coins_100",
+              payload: c.payload || `coins:${c.key || "coins_100"}`,
+              label: c.label,
+              sub: `+${c.coins} monedas`,
+              badge: `${c.stars} ⭐`,
+            })),
           ];
-          renderList("xtrCatalogList", xtrItems, "Sin packs XTR", "");
+
+          xtrEl.innerHTML = rows
+            .map(
+              (r, idx) => `
+              <div class="shop-card">
+                <div>
+                  <strong>${escapeHtml(r.label)}</strong>
+                  <span>${escapeHtml(r.sub)} · ${escapeHtml(r.badge)}</span>
+                </div>
+                <button class="btn-mini" type="button" data-xtr-idx="${idx}">Factura</button>
+              </div>`,
+            )
+            .join("");
+
+          xtrEl.querySelectorAll("[data-xtr-idx]").forEach((btn) => {
+            const entry = rows[Number(btn.dataset.xtrIdx)];
+            if (entry) btn.addEventListener("click", () => requestXtrInvoice(entry));
+          });
         } catch (err) {
           showBanner(`Error cargando tienda: ${err.message}`);
         }
@@ -1543,6 +1787,7 @@
           });
           if (res.balance_after !== undefined) {
             document.getElementById("metricCoins").textContent = String(res.balance_after);
+            if (appState.user) appState.user.coins_balance = res.balance_after;
           }
           showBanner(`Compra confirmada (${itemKey} x${qty})`, true);
           setTimeout(hideBanner, 2200);
@@ -1554,8 +1799,19 @@
       document.getElementById("sendP2pBtn").addEventListener("click", async () => {
         const recipientId = Number(document.getElementById("p2pRecipientInput").value);
         const amount = Math.floor(Number(document.getElementById("p2pAmountInput").value));
+        const senderId = Number(appState.user?.telegram_id || tgUser?.id || 0);
+        const balance = Number(appState.user?.coins_balance ?? 0);
+
         if (!recipientId || amount <= 0) {
           showBanner("Indica un Telegram ID válido y una cantidad mayor que 0.");
+          return;
+        }
+        if (senderId && recipientId === senderId) {
+          showBanner("No puedes enviarte monedas a ti mismo.");
+          return;
+        }
+        if (balance < amount) {
+          showBanner(`Saldo insuficiente (${balance} monedas).`);
           return;
         }
         try {
@@ -1565,6 +1821,7 @@
           });
           if (res.balance_after !== undefined) {
             document.getElementById("metricCoins").textContent = String(res.balance_after);
+            if (appState.user) appState.user.coins_balance = res.balance_after;
           }
           showBanner(`Enviadas ${amount} monedas P2P`, true);
           setTimeout(hideBanner, 2200);
@@ -1668,22 +1925,67 @@
         }
       });
 
-      // 10. Enlace de referido
-      document.getElementById("copyRefBtn").addEventListener("click", async () => {
-        const link = appState.deepLinks?.user || (tgUser?.id ? `https://t.me/share/url?url=${tgUser.id}` : "");
-        if (!link) return;
+      // 10. Enlaces de referido y deep-links compatibles con parseStartPayload
+      function buildCustomDeepLink() {
+        const uid = appState.user?.telegram_id || tgUser?.id;
+        if (!uid) return "";
+        const kind = document.getElementById("refKindSelect").value;
+        const target = document.getElementById("refTargetInput").value.trim();
+        if (kind === "list" && target) {
+          return `https://t.me/${BOT_USERNAME}?start=list_${encodeURIComponent(target)}_ref_${uid}`;
+        }
+        if (kind === "channel" && target) {
+          return `https://t.me/${BOT_USERNAME}?start=ch_${encodeURIComponent(target)}_ref_${uid}`;
+        }
+        return appState.deepLinks?.user || `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
+      }
+
+      function syncDeepLinkPreview() {
+        const el = document.getElementById("refLinkPreview");
+        const link = buildCustomDeepLink();
+        el.textContent = link || "Sin ID de Telegram detectado";
+      }
+
+      document.getElementById("refKindSelect").addEventListener("change", syncDeepLinkPreview);
+      document.getElementById("refTargetInput").addEventListener("input", syncDeepLinkPreview);
+
+      async function copyTextSafe(text, okMsg) {
+        if (!text) return;
         try {
-          await navigator.clipboard.writeText(link);
-          showBanner("Enlace de referido copiado", true);
+          await navigator.clipboard.writeText(text);
+          showBanner(okMsg, true);
           setTimeout(hideBanner, 1800);
         } catch {
-          showBanner(link, true);
+          showBanner(text, true);
+        }
+      }
+
+      document.getElementById("copyRefBtn").addEventListener("click", () => {
+        const uid = appState.user?.telegram_id || tgUser?.id;
+        const link = appState.deepLinks?.user || (uid ? `https://t.me/${BOT_USERNAME}?start=ref_${uid}` : "");
+        copyTextSafe(link, "Enlace de referido copiado");
+      });
+
+      document.getElementById("copyCustomRefBtn").addEventListener("click", () => {
+        copyTextSafe(buildCustomDeepLink(), "Deep-link copiado");
+      });
+
+      document.getElementById("shareCustomRefBtn").addEventListener("click", () => {
+        const link = buildCustomDeepLink();
+        if (!link) return;
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}`;
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(shareUrl);
+        } else {
+          copyTextSafe(link, "Enlace listo para compartir");
         }
       });
 
       // 11. Bootstrap + enriquecimiento con /me
       async function loadMiniAppData() {
         renderTelegramIdentity(tgUser, "free");
+        syncDeepLinkPreview();
+        renderLevelAndSlots();
 
         if (!initData) {
           showBanner("Error de configuración: falta initData de Telegram para autenticar promo_miniapp_api.");
@@ -1725,6 +2027,8 @@
 
           applyViewMode(profile.view_mode || "explorer", false);
           applySuperAdminVisibility(Boolean(profile.is_super_admin));
+          renderLevelAndSlots();
+          syncDeepLinkPreview();
 
           document.getElementById("metricKarma").textContent = String(profile.karma_points ?? profile.karma ?? payload.karma ?? "0");
           document.getElementById("metricStreak").textContent = String(profile.streak_days ?? payload.streak ?? "0");
@@ -1750,6 +2054,8 @@
               applyPlanBadge(me.user.effective_plan || me.user.plan_tier || "free");
               applyViewMode(me.user.view_mode || "explorer", false);
               applySuperAdminVisibility(Boolean(me.user.is_super_admin));
+              renderLevelAndSlots();
+              syncDeepLinkPreview();
               document.getElementById("metricCoins").textContent = String(me.user.coins_balance ?? "0");
               if (me.vote_progress) {
                 document.getElementById("metricVotes").textContent = `${me.vote_progress.used_today ?? 0}/${me.vote_progress.limit_today ?? 1}`;
