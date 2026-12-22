@@ -1274,7 +1274,7 @@
       </div>
     </section>
 
-    <section id="sec-admin" class="view-section" style="display:none;">
+    <section id="sec-admin" class="view-section">
       <div class="hero-card">
         <h2 class="cyber-title">Panel Super Admin</h2>
         <p class="cyber-subtitle">Acciones masivas de monedas y configuración de digests comunitarios.</p>
@@ -1426,6 +1426,8 @@
           items: [],
           favListIds: new Set(),
           favChannelIds: new Set(),
+          favUsed: null,
+          favLimit: null,
           loading: false,
         },
       };
@@ -1477,6 +1479,20 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function renderFavoritesMetric() {
+        const el = document.getElementById("metricFavs");
+        if (!el) return;
+        const count = appState.dir.favListIds.size + appState.dir.favChannelIds.size;
+        const used = appState.dir.favUsed !== null && appState.dir.favUsed !== undefined
+          ? appState.dir.favUsed
+          : count;
+        if (appState.dir.favLimit !== null && appState.dir.favLimit !== undefined) {
+          el.textContent = `${used}/${appState.dir.favLimit}`;
+        } else {
+          el.textContent = String(used);
+        }
       }
 
       function renderTelegramIdentity(user, planTierFromApi) {
@@ -1568,7 +1584,7 @@
           .join("");
       }
 
-      // Renderizado completo de GET /me/telemetry
+      // Renderizado completo de GET /me/telemetry (conserva datos de bootstrap si vienen vacíos)
       function renderTelemetry(telemetry) {
         if (!telemetry || typeof telemetry !== "object") return;
         appState.telemetry = telemetry;
@@ -1716,7 +1732,10 @@
       function applySuperAdminVisibility(isAdmin) {
         appState.isSuperAdmin = Boolean(isAdmin);
         document.getElementById("adminDrawerBtn").style.display = appState.isSuperAdmin ? "flex" : "none";
-        if (!appState.isSuperAdmin) document.getElementById("sec-admin").style.display = "none";
+        const adminSection = document.getElementById("sec-admin");
+        if (!appState.isSuperAdmin && adminSection) {
+          adminSection.classList.remove("active");
+        }
       }
 
       const drawer = document.getElementById("secondaryDrawer");
@@ -1736,7 +1755,6 @@
         document.querySelectorAll(".view-section").forEach((sec) => {
           const active = sec.id === `sec-${sectionKey}`;
           sec.classList.toggle("active", active);
-          if (sec.id === "sec-admin") sec.style.display = active ? "block" : "none";
         });
 
         document.querySelectorAll(".nav-btn[data-nav]").forEach((btn) => btn.classList.toggle("active", btn.dataset.nav === sectionKey));
@@ -1820,7 +1838,11 @@
           const fav = await apiRequest("/favorites", { method: "GET" });
           appState.dir.favListIds = new Set((fav.lists || []).map((x) => x.list_id));
           appState.dir.favChannelIds = new Set((fav.channels || []).map((x) => x.channel_id));
-          document.getElementById("metricFavs").textContent = String(appState.dir.favListIds.size + appState.dir.favChannelIds.size);
+          const totalFavs = appState.dir.favListIds.size + appState.dir.favChannelIds.size;
+          if (fav.used !== undefined) appState.dir.favUsed = Number(fav.used);
+          else if (appState.dir.favLimit === null) appState.dir.favUsed = totalFavs;
+          if (fav.limit !== undefined) appState.dir.favLimit = Number(fav.limit);
+          renderFavoritesMetric();
         } catch {}
       }
 
@@ -1941,7 +1963,10 @@
             btn.classList.toggle("fav-active", isFav);
             btn.textContent = isFav ? "★ En favoritos" : "☆ Favorito";
           }
-          document.getElementById("metricFavs").textContent = String(appState.dir.favListIds.size + appState.dir.favChannelIds.size);
+          if (res.used !== undefined) appState.dir.favUsed = Number(res.used);
+          else appState.dir.favUsed = appState.dir.favListIds.size + appState.dir.favChannelIds.size;
+          if (res.limit !== undefined) appState.dir.favLimit = Number(res.limit);
+          renderFavoritesMetric();
         } catch (err) {
           showBanner(`Error en favoritos: ${err.message}`);
         } finally {
@@ -2269,7 +2294,11 @@
               syncDeepLinkPreview();
               document.getElementById("metricCoins").textContent = String(me.user.coins_balance ?? "0");
               if (me.vote_progress) document.getElementById("metricVotes").textContent = `${me.vote_progress.used_today ?? 0}/${me.vote_progress.limit_today ?? 1}`;
-              if (me.favorites_progress) document.getElementById("metricFavs").textContent = `${me.favorites_progress.used ?? 0}/${me.favorites_progress.limit ?? 10}`;
+              if (me.favorites_progress) {
+                appState.dir.favUsed = Number(me.favorites_progress.used ?? 0);
+                appState.dir.favLimit = Number(me.favorites_progress.limit ?? 10);
+                renderFavoritesMetric();
+              }
             })
             .catch(() => {});
 
