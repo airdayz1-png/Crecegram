@@ -14,6 +14,7 @@
       --neon-pink: #ff2a85;
       --neon-violet: #9d4edd;
       --neon-lime: #39ff14;
+      --neon-amber: #ffb703;
       --text-main: #f3f7ff;
       --text-muted: #8b98b8;
       --border-glow: rgba(0, 245, 255, 0.28);
@@ -60,7 +61,6 @@
       padding: 14px 14px calc(108px + var(--safe-bottom));
     }
 
-    /* Respuesta visual por modo de vista */
     .app-shell[data-view-mode="channel_admin"] .hero-card {
       border-color: rgba(57, 255, 20, 0.32);
     }
@@ -75,7 +75,6 @@
       color: var(--neon-cyan);
     }
 
-    /* Cabecera Cyberpunk con avatar Telegram y badge de plan */
     .cyber-header {
       position: sticky;
       top: 10px;
@@ -191,7 +190,6 @@
       animation: pulsePro 2.4s infinite alternate;
     }
 
-    /* Banner de estado / error de API */
     .status-banner {
       margin-top: 12px;
       padding: 11px 14px;
@@ -232,7 +230,6 @@
       cursor: not-allowed;
     }
 
-    /* Secciones */
     .view-section {
       display: none;
       margin-top: 16px;
@@ -301,6 +298,96 @@
       font-weight: 800;
       color: var(--neon-cyan);
       letter-spacing: 0.02em;
+    }
+
+    /* Semáforo PRO + Widget Domingo Épico */
+    .semaphore-card {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(0, 245, 255, 0.24);
+      display: grid;
+      gap: 10px;
+    }
+
+    .semaphore-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .semaphore-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .traffic-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 12px var(--neon-cyan);
+    }
+
+    .semaphore-card[data-state="active"] { border-color: rgba(57, 255, 20, 0.45); }
+    .semaphore-card[data-state="active"] .traffic-dot { background: var(--neon-lime); box-shadow: 0 0 12px var(--neon-lime); }
+
+    .semaphore-card[data-state="expiring_soon"] { border-color: rgba(255, 183, 3, 0.55); background: rgba(255, 183, 3, 0.08); }
+    .semaphore-card[data-state="expiring_soon"] .traffic-dot { background: var(--neon-amber); box-shadow: 0 0 12px var(--neon-amber); }
+
+    .semaphore-card[data-state="expired"] { border-color: rgba(255, 42, 133, 0.65); background: rgba(255, 42, 133, 0.12); }
+    .semaphore-card[data-state="expired"] .traffic-dot { background: var(--neon-pink); box-shadow: 0 0 12px var(--neon-pink); }
+
+    .semaphore-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .epic-widget {
+      margin-top: 14px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(24, 18, 44, 0.92), rgba(11, 18, 36, 0.95));
+      border: 1px solid rgba(157, 78, 221, 0.45);
+      display: grid;
+      gap: 10px;
+    }
+
+    .epic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .epic-cell {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(5, 8, 18, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .epic-cell small {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .epic-cell strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.92rem;
+      color: var(--neon-cyan);
     }
 
     .carousel-controls {
@@ -492,6 +579,24 @@
       white-space: nowrap;
     }
 
+    .pill-neon.ok {
+      color: #b7ff9e;
+      background: rgba(57, 255, 20, 0.14);
+      border-color: rgba(57, 255, 20, 0.45);
+    }
+
+    .pill-neon.warn {
+      color: #ffd166;
+      background: rgba(255, 183, 3, 0.15);
+      border-color: rgba(255, 183, 3, 0.5);
+    }
+
+    .pill-neon.danger {
+      color: #ff9ec9;
+      background: rgba(255, 42, 133, 0.18);
+      border-color: rgba(255, 42, 133, 0.55);
+    }
+
     .action-row {
       display: flex;
       flex-wrap: wrap;
@@ -527,7 +632,6 @@
       box-shadow: 0 0 20px rgba(255, 42, 133, 0.28);
     }
 
-    /* Selector de modo, formularios, directorio y tienda */
     .mode-switch {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -722,7 +826,6 @@
       word-break: break-all;
     }
 
-    /* Barra inferior pegajosa tipo app móvil + desplegable de secciones secundarias */
     .dock-backdrop {
       position: fixed;
       inset: 0;
@@ -866,7 +969,6 @@
 </head>
 <body>
   <div class="app-shell" data-view-mode="explorer">
-    <!-- Cabecera fija con identidad de Telegram + plan activo -->
     <header class="cyber-header">
       <div class="user-cluster">
         <div class="avatar-ring">
@@ -882,7 +984,6 @@
       <div id="planBadge" class="plan-badge free">PLAN GRATIS</div>
     </header>
 
-    <!-- Estado / Error de configuración de promo_miniapp_api -->
     <div id="statusBanner" class="status-banner" role="status">
       <span id="statusText"></span>
       <button id="retryApiBtn" class="btn-ghost" type="button">Reintentar</button>
@@ -892,7 +993,25 @@
     <section id="sec-dashboard" class="view-section active">
       <div class="hero-card">
         <h1 class="cyber-title">Centro de Control</h1>
-        <p class="cyber-subtitle">Estado en tiempo real de tu cuenta, racha, karma y actividad promocional sincronizada con CreceGram.</p>
+        <p class="cyber-subtitle">Estado en tiempo real de tu cuenta, racha, karma y telemetría de workers.</p>
+
+        <!-- Semáforo de caducidad PRO -->
+        <div id="proSemaphoreCard" class="semaphore-card" data-state="free">
+          <div class="semaphore-top">
+            <div class="semaphore-state">
+              <span class="traffic-dot" aria-hidden="true"></span>
+              <span id="proSemaphoreLabel">BASE</span>
+            </div>
+            <button id="proRenewBtn" class="btn-mini" type="button" data-nav="plan">Tienda / Renovar</button>
+          </div>
+          <div id="proSemaphoreDesc" style="font-size:0.84rem;color:var(--text-main);">Sin alertas de caducidad PRO.</div>
+          <div class="semaphore-meta">
+            <span id="proRemainingText">Restante: —</span>
+            <span id="proWarnsText">Avisos: 72h off · 24h off</span>
+            <span id="proPausedListsText">Listas paused_expired: 0</span>
+          </div>
+        </div>
+
         <div class="metrics-grid">
           <div class="metric-box">
             <div class="metric-label">Karma</div>
@@ -933,6 +1052,31 @@
           <div class="level-bar-meta" style="margin-top:8px;margin-bottom:0;">
             <span id="proExpiryText">Plan base</span>
             <span id="verifiedRefsText">Referidos: 0</span>
+          </div>
+        </div>
+
+        <!-- Widget del Domingo Épico -->
+        <div id="weeklyEpicWidget" class="epic-widget">
+          <div class="semaphore-top">
+            <div>
+              <strong style="font-size:0.95rem;">⚡ Domingo Épico</strong>
+              <span id="epicCycleSub" style="display:block;font-size:0.78rem;color:var(--text-muted);">Esperando telemetría…</span>
+            </div>
+            <span id="epicStatusPill" class="pill-neon">SYNC</span>
+          </div>
+          <div class="epic-grid">
+            <div class="epic-cell">
+              <small>Requisitos</small>
+              <strong id="epicReqs">—</strong>
+            </div>
+            <div class="epic-cell">
+              <small>Monedas / 1k</small>
+              <strong id="epicRatio">—</strong>
+            </div>
+            <div class="epic-cell">
+              <small>Warmup UTC</small>
+              <strong id="epicWarmup">—</strong>
+            </div>
           </div>
         </div>
 
@@ -992,10 +1136,10 @@
     <section id="sec-campaigns" class="view-section">
       <div class="hero-card">
         <h2 class="cyber-title">Campañas & Difusión</h2>
-        <p class="cyber-subtitle">Revisa tus envíos programados, modo loop y métricas de entrega.</p>
+        <p class="cyber-subtitle">Tasa de entrega (sent_count vs failed_count) y modo LOOP / SINGLE.</p>
         <div id="campaignsList" class="data-list">
           <div class="data-item">
-            <div><strong>Sin campañas cargadas</strong><span>Sincronizando con promo_miniapp_api</span></div>
+            <div><strong>Sin campañas cargadas</strong><span>Sincronizando con GET /me/telemetry</span></div>
             <span class="pill-neon">SYNC</span>
           </div>
         </div>
@@ -1022,7 +1166,7 @@
     <section id="sec-rankings" class="view-section">
       <div class="hero-card">
         <h2 class="cyber-title">Rankings & Digests</h2>
-        <p class="cyber-subtitle">Clasificación diaria de karma, listas votadas y canales destacados.</p>
+        <p class="cyber-subtitle">Clasificación diaria de karma y horarios UTC de los digests configurados.</p>
         <div class="action-row">
           <button id="loadGlobalRankBtn" class="btn-ghost" type="button">Ver top usuarios</button>
           <span id="myRankPill" class="pill-neon">Posición: —</span>
@@ -1033,6 +1177,10 @@
             <span class="pill-neon">ACTIVO</span>
           </div>
         </div>
+        <div class="section-kicker-row">
+          <h3 class="section-kicker">Digests configurados (UTC)</h3>
+        </div>
+        <div id="digestsScheduleList" class="data-list"></div>
       </div>
     </section>
 
@@ -1040,7 +1188,7 @@
     <section id="sec-channels" class="view-section">
       <div class="hero-card">
         <h2 class="cyber-title">Mis Canales</h2>
-        <p class="cyber-subtitle">Canales vinculados a tu perfil para promoción cruzada.</p>
+        <p class="cyber-subtitle">Salud del bot, suscriptores, variación (+Δ / -Δ) y última comprobación.</p>
         <div id="channelsList" class="data-list"></div>
       </div>
     </section>
@@ -1163,7 +1311,6 @@
     </section>
   </div>
 
-  <!-- Backdrop + Menú pegajoso inferior con desplegable de secundarias -->
   <div id="dockBackdrop" class="dock-backdrop"></div>
   <div class="sticky-dock-wrap">
     <div class="dock-inner">
@@ -1267,6 +1414,7 @@
         isSuperAdmin: false,
         viewMode: "explorer",
         deepLinks: null,
+        telemetry: null,
         modularCatalog: DEFAULT_MODULAR_CATALOG,
         dir: {
           page: 0,
@@ -1286,14 +1434,9 @@
         const hf = tg && tg.HapticFeedback;
         if (!hf) return;
         try {
-          if (type === "success" || type === "error") {
-            hf.notificationOccurred(type);
-          } else {
-            hf.selectionChanged();
-          }
-        } catch {
-          // Ignorar en clientes sin soporte
-        }
+          if (type === "success" || type === "error") hf.notificationOccurred(type);
+          else hf.selectionChanged();
+        } catch {}
       }
 
       function computeLevelFromKarma(karma) {
@@ -1302,8 +1445,7 @@
 
       function getKarmaTierMultiplier(level, isPro) {
         const tier = Math.floor(Math.max(0, level - 1) / 10);
-        const baseMult = 1 + tier * 0.25;
-        return Number((baseMult * (isPro ? 2 : 1)).toFixed(2));
+        return Number(((1 + tier * 0.25) * (isPro ? 2 : 1)).toFixed(2));
       }
 
       function unwrapApi(payload) {
@@ -1318,10 +1460,7 @@
           ...(options.body ? { "Content-Type": "application/json" } : {}),
         };
         const body = options.body
-          ? JSON.stringify({
-              ...options.body,
-              ...(method === "POST" ? { initData } : {}),
-            })
+          ? JSON.stringify({ ...options.body, ...(method === "POST" ? { initData } : {}) })
           : undefined;
 
         const res = await fetch(`${API_ENDPOINT}${path}`, { method, headers, body });
@@ -1340,7 +1479,6 @@
           .replace(/"/g, "&quot;");
       }
 
-      // 1. Identidad de Telegram + plan + rol admin
       function renderTelegramIdentity(user, planTierFromApi) {
         const nameEl = document.getElementById("userName");
         const handleEl = document.getElementById("userHandle");
@@ -1386,11 +1524,8 @@
         badge.textContent = label;
         badge.className = `plan-badge ${isPro ? "pro" : "free"}`;
 
-        const detailBadge = document.getElementById("planDetailBadge");
-        detailBadge.textContent = label;
-
-        const detailText = document.getElementById("planDetailText");
-        detailText.textContent = isPro
+        document.getElementById("planDetailBadge").textContent = label;
+        document.getElementById("planDetailText").textContent = isPro
           ? "Acceso completo a campañas, P2P, automatizaciones y prioridad en workers."
           : "Cuota base activa. Actualiza a Plan Pro para habilitar P2P y ampliar límites.";
 
@@ -1416,9 +1551,7 @@
         const expText = document.getElementById("proExpiryText");
         if (isPro && u.pro_expires_at) {
           const d = new Date(u.pro_expires_at);
-          expText.textContent = Number.isNaN(d.getTime())
-            ? "PRO activo"
-            : `PRO hasta ${d.toLocaleDateString("es-ES")}`;
+          expText.textContent = Number.isNaN(d.getTime()) ? "PRO activo" : `PRO hasta ${d.toLocaleDateString("es-ES")}`;
         } else {
           expText.textContent = isPro ? "PRO activo" : "Plan base";
         }
@@ -1433,6 +1566,124 @@
         document.getElementById("extraSlotsGrid").innerHTML = slotDefs
           .map((s) => `<div class="slot-chip"><span>+${escapeHtml(s.label)}</span><strong>+${Number(s.val) || 0}</strong></div>`)
           .join("");
+      }
+
+      // Renderizado completo de GET /me/telemetry
+      function renderTelemetry(telemetry) {
+        if (!telemetry || typeof telemetry !== "object") return;
+        appState.telemetry = telemetry;
+
+        // 1. Semáforo PRO
+        const pro = telemetry.pro_lifecycle || {};
+        const rawStatus = String(pro.status || "free").toLowerCase();
+        const card = document.getElementById("proSemaphoreCard");
+        const stateMap = {
+          active: { state: "active", label: "ACTIVO", desc: "Tu suscripción PRO está activa." },
+          expiring_soon: { state: "expiring_soon", label: "CADUCA PRONTO", desc: "Renueva antes de que pasen tus listas a paused_expired." },
+          expired: { state: "expired", label: "CADUCADO", desc: "Tu plan PRO ha caducado. Renueva para reactivar tus cuotas." },
+          free: { state: "free", label: "BASE", desc: "Plan gratuito activo. Amplía límites o activa PRO." },
+        };
+        const st = stateMap[rawStatus] || stateMap.free;
+        card.setAttribute("data-state", st.state);
+        document.getElementById("proSemaphoreLabel").textContent = st.label;
+        document.getElementById("proSemaphoreDesc").textContent = st.desc;
+
+        const hrs = pro.hours_remaining !== null && pro.hours_remaining !== undefined ? Number(pro.hours_remaining) : null;
+        document.getElementById("proRemainingText").textContent =
+          hrs !== null && !Number.isNaN(hrs) ? `Restante: ${hrs > 0 ? `${hrs}h` : "0h"}` : "Restante: —";
+        document.getElementById("proWarnsText").textContent =
+          `Avisos: 72h ${pro.warn_3d_sent ? "enviado" : "pend."} · 24h ${pro.warn_24h_sent ? "enviado" : "pend."}`;
+        document.getElementById("proPausedListsText").textContent =
+          `Listas paused_expired: ${Number(pro.paused_expired_lists ?? 0)}`;
+
+        // 2. Widget Domingo Épico
+        const epic = telemetry.weekly_epic || {};
+        document.getElementById("epicCycleSub").textContent = epic.cycle_key
+          ? `Ciclo activo: ${epic.cycle_key}`
+          : "Sin ciclo activo";
+        const epicPill = document.getElementById("epicStatusPill");
+        epicPill.textContent = epic.enabled ? String(epic.status || "OPEN").toUpperCase() : "OFF";
+        epicPill.className = `pill-neon ${epic.enabled && epic.status === "open" ? "ok" : "warn"}`;
+        document.getElementById("epicReqs").textContent =
+          `${epic.min_account_age_days ?? 0}d · ${epic.min_channels_count ?? 0}ch · ${epic.min_weekly_views ?? 0}v`;
+        document.getElementById("epicRatio").textContent = `${epic.coins_per_1000_views ?? 0} / 1k`;
+        const warmups = Array.isArray(epic.warmup_hours_utc) ? epic.warmup_hours_utc : [];
+        document.getElementById("epicWarmup").textContent = warmups.length
+          ? warmups.map((h) => `${String(h).padStart(2, "0")}:00`).join(", ")
+          : "—";
+
+        // 3. Salud y delta de canales
+        const channels = Array.isArray(telemetry.channel_health) ? telemetry.channel_health : [];
+        if (channels.length) {
+          document.getElementById("channelsList").innerHTML = channels.map((ch) => {
+            const delta = Number(ch.last_delta ?? 0);
+            const deltaLabel = delta > 0 ? `+${delta}` : String(delta);
+            const checkedLabel = ch.checked_at
+              ? new Date(ch.checked_at).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"
+              : "Sin check";
+            return `
+              <div class="data-item">
+                <div>
+                  <strong>${escapeHtml(ch.title)}</strong>
+                  <span>${Number(ch.subscribers_count ?? 0)} subs · Δ ${escapeHtml(deltaLabel)} · Última: ${escapeHtml(checkedLabel)}</span>
+                </div>
+                <span class="pill-neon ${ch.bot_is_admin ? "ok" : "danger"}">${ch.bot_is_admin ? "ADMIN OK" : "SIN PERMISOS"}</span>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // 4. Tasa de entrega de campañas (LOOP / SINGLE)
+        const campaigns = Array.isArray(telemetry.campaigns_telemetry) ? telemetry.campaigns_telemetry : [];
+        if (campaigns.length) {
+          document.getElementById("campaignsList").innerHTML = campaigns.map((c) => {
+            const sent = Number(c.sent_count ?? 0);
+            const failed = Number(c.failed_count ?? 0);
+            const total = sent + failed;
+            const rate = c.delivery_rate !== undefined
+              ? Number(c.delivery_rate).toFixed(1)
+              : (total > 0 ? ((sent / total) * 100).toFixed(1) : "100.0");
+            const modeLabel = String(c.mode || "single").toUpperCase();
+            return `
+              <div class="data-item">
+                <div>
+                  <strong>Campaña ${escapeHtml(String(c.id).slice(0, 8))} · ${escapeHtml(modeLabel)}</strong>
+                  <span>Enviados: ${sent} · Fallidos: ${failed} · Estado: ${escapeHtml(c.status || "idle")}</span>
+                </div>
+                <span class="pill-neon ${Number(rate) >= 90 ? "ok" : "warn"}">${rate}%</span>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // 5. Horarios en UTC de digests configurados
+        const digests = Array.isArray(telemetry.digests_schedule) ? telemetry.digests_schedule : [];
+        document.getElementById("digestsScheduleList").innerHTML = digests.length
+          ? digests.map((d) => {
+              const times = Array.isArray(d.send_times) && d.send_times.length
+                ? `${d.send_times.join(", ")} UTC`
+                : "Sin horario UTC";
+              return `
+                <div class="data-item">
+                  <div>
+                    <strong>${escapeHtml(d.title || d.digest_mode)}</strong>
+                    <span>${escapeHtml(times)} · ${Number(d.sends_per_day ?? 1)}/día</span>
+                  </div>
+                  <span class="pill-neon">${escapeHtml(d.digest_mode)}</span>
+                </div>
+              `;
+            }).join("")
+          : `<div class="data-item"><div><strong>Sin digests configurados</strong><span>Aún no hay horarios UTC activos.</span></div><span class="pill-neon">0</span></div>`;
+      }
+
+      async function loadTelemetry() {
+        if (!initData) return;
+        try {
+          const data = await apiRequest("/me/telemetry", { method: "GET" });
+          renderTelemetry(data);
+        } catch {
+          // Degradación silenciosa si el endpoint aún no responde
+        }
       }
 
       function applyViewMode(mode, shouldNavigate = false) {
@@ -1457,24 +1708,17 @@
         }
 
         const ownerCard = document.getElementById("ownerBroadcastCard");
-        if (ownerCard) {
-          ownerCard.style.opacity = safeMode === "list_owner" ? "1" : "0.72";
-        }
+        if (ownerCard) ownerCard.style.opacity = safeMode === "list_owner" ? "1" : "0.72";
 
-        if (shouldNavigate) {
-          navigateTo(meta.ctaNav);
-        }
+        if (shouldNavigate) navigateTo(meta.ctaNav);
       }
 
       function applySuperAdminVisibility(isAdmin) {
         appState.isSuperAdmin = Boolean(isAdmin);
         document.getElementById("adminDrawerBtn").style.display = appState.isSuperAdmin ? "flex" : "none";
-        if (!appState.isSuperAdmin) {
-          document.getElementById("sec-admin").style.display = "none";
-        }
+        if (!appState.isSuperAdmin) document.getElementById("sec-admin").style.display = "none";
       }
 
-      // 2. Navegación pegajosa + desplegable
       const drawer = document.getElementById("secondaryDrawer");
       const backdrop = document.getElementById("dockBackdrop");
       const moreBtn = document.getElementById("moreToggleBtn");
@@ -1492,42 +1736,27 @@
         document.querySelectorAll(".view-section").forEach((sec) => {
           const active = sec.id === `sec-${sectionKey}`;
           sec.classList.toggle("active", active);
-          if (sec.id === "sec-admin") {
-            sec.style.display = active ? "block" : "none";
-          }
+          if (sec.id === "sec-admin") sec.style.display = active ? "block" : "none";
         });
 
-        document.querySelectorAll(".nav-btn[data-nav]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.nav === sectionKey);
-        });
-
-        document.querySelectorAll(".drawer-item[data-nav]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.nav === sectionKey);
-        });
+        document.querySelectorAll(".nav-btn[data-nav]").forEach((btn) => btn.classList.toggle("active", btn.dataset.nav === sectionKey));
+        document.querySelectorAll(".drawer-item[data-nav]").forEach((btn) => btn.classList.toggle("active", btn.dataset.nav === sectionKey));
 
         setDrawerOpen(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
 
-        if (sectionKey === "directory") {
-          loadFavorites().then(loadDirectory);
-        } else if (sectionKey === "plan") {
-          loadShopCatalog();
-        } else if (sectionKey === "invoices") {
-          loadInvoicesAndActivity();
-        } else if (sectionKey === "rankings") {
-          loadGlobalRankings();
-        } else if (sectionKey === "admin" && appState.isSuperAdmin) {
-          loadAdminDigests();
-        }
+        if (sectionKey === "directory") loadFavorites().then(loadDirectory);
+        else if (sectionKey === "plan") loadShopCatalog();
+        else if (sectionKey === "invoices") loadInvoicesAndActivity();
+        else if (sectionKey === "rankings") { loadGlobalRankings(); loadTelemetry(); }
+        else if (sectionKey === "campaigns" || sectionKey === "channels") loadTelemetry();
+        else if (sectionKey === "admin" && appState.isSuperAdmin) loadAdminDigests();
       }
 
       moreBtn.addEventListener("click", () => setDrawerOpen(!drawer.classList.contains("open")));
       backdrop.addEventListener("click", () => setDrawerOpen(false));
-      document.querySelectorAll("[data-nav]").forEach((el) => {
-        el.addEventListener("click", () => navigateTo(el.dataset.nav));
-      });
+      document.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => navigateTo(el.dataset.nav)));
 
-      // Controles de carrusel horizontal de 3 en 3
       document.querySelectorAll("[data-scroll-target]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const el = document.getElementById(btn.dataset.scrollTarget);
@@ -1537,7 +1766,6 @@
         });
       });
 
-      // 3. Banner
       const banner = document.getElementById("statusBanner");
       const bannerText = document.getElementById("statusText");
 
@@ -1569,7 +1797,6 @@
         `).join("");
       }
 
-      // 4. Selector de modo (PATCH /me/mode)
       document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const mode = btn.dataset.mode;
@@ -1587,19 +1814,14 @@
         });
       });
 
-      // 5. Directorio, votos y favoritos
       async function loadFavorites() {
         if (!initData) return;
         try {
           const fav = await apiRequest("/favorites", { method: "GET" });
           appState.dir.favListIds = new Set((fav.lists || []).map((x) => x.list_id));
           appState.dir.favChannelIds = new Set((fav.channels || []).map((x) => x.channel_id));
-          document.getElementById("metricFavs").textContent = String(
-            appState.dir.favListIds.size + appState.dir.favChannelIds.size,
-          );
-        } catch {
-          // Ignorar si aún no hay datos
-        }
+          document.getElementById("metricFavs").textContent = String(appState.dir.favListIds.size + appState.dir.favChannelIds.size);
+        } catch {}
       }
 
       function renderDirectoryCategories() {
@@ -1621,26 +1843,19 @@
       function renderDirectoryRecords() {
         const el = document.getElementById("directoryRecords");
         const r = appState.dir.records;
-        if (!r) {
-          el.innerHTML = "";
-          return;
-        }
+        if (!r) { el.innerHTML = ""; return; }
         const cards = [
           { label: "Más vistas", item: r.most_total_views, metric: (x) => `${x.total_views ?? 0} vistas` },
           { label: "Top semanal", item: r.most_weekly_views, metric: (x) => `${x.weekly_views ?? 0} sem.` },
           { label: "Más favoritos", item: r.most_favorites, metric: (x) => `${x.favorites_count ?? 0} ★` },
         ].filter((c) => c.item);
-
-        el.innerHTML = cards
-          .map(
-            (c) => `
-            <div class="record-card">
-              <small>${escapeHtml(c.label)}</small>
-              <strong>${escapeHtml(c.item.title || c.item.slug || "Lista")}</strong>
-              <span>${escapeHtml(c.metric(c.item))}</span>
-            </div>`,
-          )
-          .join("");
+        el.innerHTML = cards.map((c) => `
+          <div class="record-card">
+            <small>${escapeHtml(c.label)}</small>
+            <strong>${escapeHtml(c.item.title || c.item.slug || "Lista")}</strong>
+            <span>${escapeHtml(c.metric(c.item))}</span>
+          </div>
+        `).join("");
       }
 
       function renderDirectoryItems() {
@@ -1649,37 +1864,26 @@
           el.innerHTML = `<div class="data-item"><div><strong>Sin listas en esta página</strong><span>Prueba otra categoría o vuelve atrás.</span></div><span class="pill-neon">0</span></div>`;
           return;
         }
-
-        el.innerHTML = appState.dir.items
-          .map((item) => {
-            const isFav = appState.dir.favListIds.has(item.id);
-            return `
-              <article class="list-card" data-list-id="${escapeHtml(item.id)}">
-                <div class="list-card-head">
-                  <div>
-                    <strong>${escapeHtml(item.title || item.slug || "Lista")}</strong>
-                    <span>${escapeHtml(item.description || item.conditions_text || "Lista promocional activa")}</span>
-                  </div>
-                  <span class="pill-neon">${item.is_featured ? "DESTACADA" : "ACTIVA"}</span>
+        el.innerHTML = appState.dir.items.map((item) => {
+          const isFav = appState.dir.favListIds.has(item.id);
+          return `
+            <article class="list-card" data-list-id="${escapeHtml(item.id)}">
+              <div class="list-card-head">
+                <div>
+                  <strong>${escapeHtml(item.title || item.slug || "Lista")}</strong>
+                  <span>${escapeHtml(item.description || item.conditions_text || "Lista promocional activa")}</span>
                 </div>
-                <div class="list-card-actions">
-                  <button class="btn-mini" type="button" data-vote-id="${escapeHtml(item.id)}">
-                    ▲ Votar (<span class="vote-count">${item.votes_count ?? 0}</span>)
-                  </button>
-                  <button class="btn-mini ${isFav ? "fav-active" : ""}" type="button" data-fav-id="${escapeHtml(item.id)}">
-                    ${isFav ? "★ En favoritos" : "☆ Favorito"}
-                  </button>
-                </div>
-              </article>`;
-          })
-          .join("");
-
-        el.querySelectorAll("[data-vote-id]").forEach((btn) => {
-          btn.addEventListener("click", () => handleVoteList(btn.dataset.voteId, btn));
-        });
-        el.querySelectorAll("[data-fav-id]").forEach((btn) => {
-          btn.addEventListener("click", () => handleToggleFavorite("list", btn.dataset.favId, btn));
-        });
+                <span class="pill-neon">${item.is_featured ? "DESTACADA" : "ACTIVA"}</span>
+              </div>
+              <div class="list-card-actions">
+                <button class="btn-mini" type="button" data-vote-id="${escapeHtml(item.id)}">▲ Votar (<span class="vote-count">${item.votes_count ?? 0}</span>)</button>
+                <button class="btn-mini ${isFav ? "fav-active" : ""}" type="button" data-fav-id="${escapeHtml(item.id)}">${isFav ? "★ En favoritos" : "☆ Favorito"}</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+        el.querySelectorAll("[data-vote-id]").forEach((btn) => btn.addEventListener("click", () => handleVoteList(btn.dataset.voteId, btn)));
+        el.querySelectorAll("[data-fav-id]").forEach((btn) => btn.addEventListener("click", () => handleToggleFavorite("list", btn.dataset.favId, btn)));
       }
 
       async function loadDirectory() {
@@ -1688,7 +1892,6 @@
         try {
           const qs = new URLSearchParams({ page: String(appState.dir.page) });
           if (appState.dir.category) qs.set("category", appState.dir.category);
-
           const data = await apiRequest(`/directory?${qs.toString()}`, { method: "GET" });
           appState.dir.page = Number(data.page ?? appState.dir.page);
           appState.dir.pageSize = Number(data.page_size ?? 3);
@@ -1696,11 +1899,9 @@
           appState.dir.categories = Array.isArray(data.categories) ? data.categories : [];
           appState.dir.records = data.records || null;
           appState.dir.items = Array.isArray(data.items) ? data.items : [];
-
           renderDirectoryCategories();
           renderDirectoryRecords();
           renderDirectoryItems();
-
           const totalPages = Math.max(1, Math.ceil(appState.dir.totalItems / appState.dir.pageSize));
           document.getElementById("dirPageInfo").textContent = `Pág. ${appState.dir.page + 1} / ${totalPages}`;
           document.getElementById("dirPrevBtn").disabled = appState.dir.page <= 0;
@@ -1718,9 +1919,7 @@
         try {
           const res = await apiRequest(`/lists/${encodeURIComponent(listId)}/vote`, { method: "POST" });
           const span = btn.querySelector(".vote-count");
-          if (span && typeof res.votes_count === "number") {
-            span.textContent = String(res.votes_count);
-          }
+          if (span && typeof res.votes_count === "number") span.textContent = String(res.votes_count);
           showBanner("Voto registrado correctamente", true);
           setTimeout(hideBanner, 1800);
         } catch (err) {
@@ -1734,10 +1933,7 @@
         if (!targetId || !initData) return;
         btn.disabled = true;
         try {
-          const res = await apiRequest("/favorites/toggle", {
-            method: "POST",
-            body: { kind, target_id: targetId },
-          });
+          const res = await apiRequest("/favorites/toggle", { method: "POST", body: { kind, target_id: targetId } });
           const isFav = Boolean(res.favorited);
           if (kind === "list") {
             if (isFav) appState.dir.favListIds.add(targetId);
@@ -1745,9 +1941,7 @@
             btn.classList.toggle("fav-active", isFav);
             btn.textContent = isFav ? "★ En favoritos" : "☆ Favorito";
           }
-          document.getElementById("metricFavs").textContent = String(
-            appState.dir.favListIds.size + appState.dir.favChannelIds.size,
-          );
+          document.getElementById("metricFavs").textContent = String(appState.dir.favListIds.size + appState.dir.favChannelIds.size);
         } catch (err) {
           showBanner(`Error en favoritos: ${err.message}`);
         } finally {
@@ -1755,39 +1949,17 @@
         }
       }
 
-      document.getElementById("dirPrevBtn").addEventListener("click", () => {
-        if (appState.dir.page > 0) {
-          appState.dir.page -= 1;
-          loadDirectory();
-        }
-      });
-      document.getElementById("dirNextBtn").addEventListener("click", () => {
-        if ((appState.dir.page + 1) * appState.dir.pageSize < appState.dir.totalItems) {
-          appState.dir.page += 1;
-          loadDirectory();
-        }
-      });
+      document.getElementById("dirPrevBtn").addEventListener("click", () => { if (appState.dir.page > 0) { appState.dir.page -= 1; loadDirectory(); } });
+      document.getElementById("dirNextBtn").addEventListener("click", () => { if ((appState.dir.page + 1) * appState.dir.pageSize < appState.dir.totalItems) { appState.dir.page += 1; loadDirectory(); } });
 
-      // 6. Difusión de owner (POST /lists/:slug/broadcast)
       document.getElementById("sendBroadcastBtn").addEventListener("click", async () => {
         const slug = document.getElementById("broadcastSlugInput").value.trim();
         const message = document.getElementById("broadcastMsgInput").value.trim();
         const advanced = document.getElementById("broadcastAdvancedCheck").checked;
-        if (!slug || !message) {
-          showBanner("Indica el slug de la lista y el mensaje de difusión.");
-          return;
-        }
+        if (!slug || !message) { showBanner("Indica el slug de la lista y el mensaje de difusión."); return; }
         try {
-          const res = await apiRequest(`/lists/${encodeURIComponent(slug)}/broadcast`, {
-            method: "POST",
-            body: { message, advanced_filters: advanced },
-          });
-          renderList(
-            "broadcastResult",
-            [{ title: `Difusión enviada a ${res.sent_count ?? 0} admins`, subtitle: `Usos hoy: ${res.used_today ?? 1}`, badge: "OK" }],
-            "",
-            "",
-          );
+          const res = await apiRequest(`/lists/${encodeURIComponent(slug)}/broadcast`, { method: "POST", body: { message, advanced_filters: advanced } });
+          renderList("broadcastResult", [{ title: `Difusión enviada a ${res.sent_count ?? 0} admins`, subtitle: `Usos hoy: ${res.used_today ?? 1}`, badge: "OK" }], "", "");
           showBanner("Difusión enviada", true);
           setTimeout(hideBanner, 2000);
         } catch (err) {
@@ -1795,7 +1967,6 @@
         }
       });
 
-      // 7. Tienda modular + XTR + P2P (carruseles horizontales de 3 en 3)
       function calcDiscountPreview() {
         const qty = Math.max(1, Math.min(20, Math.floor(Number(document.getElementById("modularQtyInput").value || 1))));
         const base = qty * 100;
@@ -1822,33 +1993,15 @@
             </article>
           `;
         }).join("");
-
-        modEl.querySelectorAll("[data-buy-key]").forEach((btn) => {
-          btn.addEventListener("click", () => handleModularBuy(btn.dataset.buyKey));
-        });
+        modEl.querySelectorAll("[data-buy-key]").forEach((btn) => btn.addEventListener("click", () => handleModularBuy(btn.dataset.buyKey)));
       }
 
       function renderXtrCarousel(proPlans, coinPacks) {
         const xtrEl = document.getElementById("xtrCatalogCarousel");
         const rows = [
-          ...proPlans.map((p) => ({
-            key: p.key || "pro_1m",
-            payload: p.payload || `pro:${p.key || "pro_1m"}`,
-            label: p.label,
-            sub: `${p.days} días PRO`,
-            badge: `${p.stars} ⭐`,
-            isPro: true,
-          })),
-          ...coinPacks.map((c) => ({
-            key: c.key || "coins_100",
-            payload: c.payload || `coins:${c.key || "coins_100"}`,
-            label: c.label,
-            sub: `+${c.coins} monedas`,
-            badge: `${c.stars} ⭐`,
-            isPro: false,
-          })),
+          ...proPlans.map((p) => ({ key: p.key || "pro_1m", payload: p.payload || `pro:${p.key || "pro_1m"}`, label: p.label, sub: `${p.days} días PRO`, badge: `${p.stars} ⭐`, isPro: true })),
+          ...coinPacks.map((c) => ({ key: c.key || "coins_100", payload: c.payload || `coins:${c.key || "coins_100"}`, label: c.label, sub: `+${c.coins} monedas`, badge: `${c.stars} ⭐`, isPro: false })),
         ];
-
         xtrEl.innerHTML = rows.map((r, idx) => `
           <article class="shop-card-3x ${r.isPro ? "pro-card" : ""}">
             <div>
@@ -1859,7 +2012,6 @@
             <button class="btn-mini" type="button" data-xtr-idx="${idx}">Factura</button>
           </article>
         `).join("");
-
         xtrEl.querySelectorAll("[data-xtr-idx]").forEach((btn) => {
           const entry = rows[Number(btn.dataset.xtrIdx)];
           if (entry) btn.addEventListener("click", () => requestXtrInvoice(entry));
@@ -1867,25 +2019,16 @@
       }
 
       async function requestXtrInvoice(item) {
-        if (!initData) {
-          showBanner("Abre desde Telegram para solicitar facturas XTR.");
-          return;
-        }
+        if (!initData) { showBanner("Abre desde Telegram para solicitar facturas XTR."); return; }
         try {
-          await apiRequest("/shop/xtr-invoice", {
-            method: "POST",
-            body: { item_key: item.key, payload: item.payload },
-          });
+          await apiRequest("/shop/xtr-invoice", { method: "POST", body: { item_key: item.key, payload: item.payload } });
           showBanner(`Factura XTR enviada al chat (${item.label})`, true);
           setTimeout(hideBanner, 2400);
         } catch {
           const cmd = item.key.startsWith("pro_") ? "pro" : "recargar";
           const botUrl = `https://t.me/${BOT_USERNAME}?start=${cmd}`;
-          if (tg && typeof tg.openTelegramLink === "function") {
-            tg.openTelegramLink(botUrl);
-          } else {
-            showBanner(`Usa /${cmd} en @${BOT_USERNAME} para pagar con Stars`, true);
-          }
+          if (tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(botUrl);
+          else showBanner(`Usa /${cmd} en @${BOT_USERNAME} para pagar con Stars`, true);
         }
       }
 
@@ -1893,18 +2036,17 @@
         calcDiscountPreview();
         renderModularCarousel(appState.modularCatalog);
         renderXtrCarousel(XTR_PRO_PLANS, XTR_COIN_PACKS);
-
         if (!initData) return;
         try {
           const cat = await apiRequest("/shop/catalog", { method: "GET" });
           const modular = Array.isArray(cat.modular) && cat.modular.length ? cat.modular : DEFAULT_MODULAR_CATALOG;
           appState.modularCatalog = modular;
           renderModularCarousel(modular);
-
           const xtr = cat.xtr || {};
-          const proPlans = Array.isArray(xtr.pro_plans) && xtr.pro_plans.length ? xtr.pro_plans : XTR_PRO_PLANS;
-          const coinPacks = Array.isArray(xtr.coin_packs) && xtr.coin_packs.length ? xtr.coin_packs : XTR_COIN_PACKS;
-          renderXtrCarousel(proPlans, coinPacks);
+          renderXtrCarousel(
+            Array.isArray(xtr.pro_plans) && xtr.pro_plans.length ? xtr.pro_plans : XTR_PRO_PLANS,
+            Array.isArray(xtr.coin_packs) && xtr.coin_packs.length ? xtr.coin_packs : XTR_COIN_PACKS,
+          );
         } catch (err) {
           showBanner(`Usando catálogo local de respaldo: ${err.message}`);
         }
@@ -1914,21 +2056,14 @@
         const qty = Math.max(1, Math.min(20, Math.floor(Number(document.getElementById("modularQtyInput").value || 1))));
         const item = appState.modularCatalog.find((x) => x.item_key === itemKey);
         try {
-          const res = await apiRequest("/shop/modular-buy", {
-            method: "POST",
-            body: { item_key: itemKey, quantity: qty },
-          });
+          const res = await apiRequest("/shop/modular-buy", { method: "POST", body: { item_key: itemKey, quantity: qty } });
           if (appState.user) {
             if (res.balance_after !== undefined) {
               appState.user.coins_balance = res.balance_after;
               document.getElementById("metricCoins").textContent = String(res.balance_after);
             }
-            if (res.slots && typeof res.slots === "object") {
-              Object.assign(appState.user, res.slots);
-            } else if (item && item.slot_field) {
-              const delta = Number(item.slot_delta || 1) * qty;
-              appState.user[item.slot_field] = Number(appState.user[item.slot_field] || 0) + delta;
-            }
+            if (res.slots && typeof res.slots === "object") Object.assign(appState.user, res.slots);
+            else if (item && item.slot_field) appState.user[item.slot_field] = Number(appState.user[item.slot_field] || 0) + Number(item.slot_delta || 1) * qty;
           }
           renderLevelAndSlots();
           showBanner(`Límite ampliado (${itemKey} x${qty})`, true);
@@ -1943,24 +2078,11 @@
         const amount = Math.floor(Number(document.getElementById("p2pAmountInput").value));
         const senderId = Number(appState.user?.telegram_id || tgUser?.id || 0);
         const balance = Number(appState.user?.coins_balance ?? 0);
-
-        if (!recipientId || amount <= 0) {
-          showBanner("Indica un Telegram ID válido y una cantidad mayor que 0.");
-          return;
-        }
-        if (senderId && recipientId === senderId) {
-          showBanner("No puedes enviarte monedas a ti mismo.");
-          return;
-        }
-        if (balance < amount) {
-          showBanner(`Saldo insuficiente (${balance} monedas).`);
-          return;
-        }
+        if (!recipientId || amount <= 0) { showBanner("Indica un Telegram ID válido y una cantidad mayor que 0."); return; }
+        if (senderId && recipientId === senderId) { showBanner("No puedes enviarte monedas a ti mismo."); return; }
+        if (balance < amount) { showBanner(`Saldo insuficiente (${balance} monedas).`); return; }
         try {
-          const res = await apiRequest("/wallet/p2p", {
-            method: "POST",
-            body: { recipient_telegram_id: recipientId, amount },
-          });
+          const res = await apiRequest("/wallet/p2p", { method: "POST", body: { recipient_telegram_id: recipientId, amount } });
           if (res.balance_after !== undefined) {
             document.getElementById("metricCoins").textContent = String(res.balance_after);
             if (appState.user) appState.user.coins_balance = res.balance_after;
@@ -1972,7 +2094,6 @@
         }
       });
 
-      // 8. Facturas, actividad y rankings
       async function loadInvoicesAndActivity() {
         if (!initData) return;
         try {
@@ -2004,7 +2125,6 @@
       }
       document.getElementById("loadGlobalRankBtn").addEventListener("click", loadGlobalRankings);
 
-      // 9. Panel Super Admin
       async function loadAdminDigests() {
         if (!initData || !appState.isSuperAdmin) return;
         try {
@@ -2014,78 +2134,47 @@
           el.innerHTML = items.length
             ? items.map((d) => `
                 <div class="data-item">
-                  <div>
-                    <strong>${escapeHtml(d.digest_mode)}</strong>
-                    <span>${d.is_enabled ? "Activo" : "Desactivado"} · ${d.sends_per_day ?? 1}/día</span>
-                  </div>
-                  <button class="btn-mini" type="button" data-digest-mode="${escapeHtml(d.digest_mode)}" data-digest-enabled="${d.is_enabled ? "false" : "true"}">
-                    ${d.is_enabled ? "Desactivar" : "Activar"}
-                  </button>
+                  <div><strong>${escapeHtml(d.digest_mode)}</strong><span>${d.is_enabled ? "Activo" : "Desactivado"} · ${d.sends_per_day ?? 1}/día</span></div>
+                  <button class="btn-mini" type="button" data-digest-mode="${escapeHtml(d.digest_mode)}" data-digest-enabled="${d.is_enabled ? "false" : "true"}">${d.is_enabled ? "Desactivar" : "Activar"}</button>
                 </div>
               `).join("")
             : `<div class="data-item"><div><strong>Sin digests</strong><span>No hay configuraciones.</span></div><span class="pill-neon">0</span></div>`;
-
           el.querySelectorAll("[data-digest-mode]").forEach((btn) => {
             btn.addEventListener("click", async () => {
               try {
-                await apiRequest("/admin/digests", {
-                  method: "PATCH",
-                  body: {
-                    digest_mode: btn.dataset.digestMode,
-                    is_enabled: btn.dataset.digestEnabled === "true",
-                  },
-                });
+                await apiRequest("/admin/digests", { method: "PATCH", body: { digest_mode: btn.dataset.digestMode, is_enabled: btn.dataset.digestEnabled === "true" } });
                 loadAdminDigests();
                 showBanner("Digest actualizado", true);
                 setTimeout(hideBanner, 1800);
-              } catch (err) {
-                showBanner(`Error actualizando digest: ${err.message}`);
-              }
+              } catch (err) { showBanner(`Error actualizando digest: ${err.message}`); }
             });
           });
-        } catch (err) {
-          showBanner(`Error en digests admin: ${err.message}`);
-        }
+        } catch (err) { showBanner(`Error en digests admin: ${err.message}`); }
       }
 
       document.getElementById("bulkCoinsBtn").addEventListener("click", async () => {
         const delta = Math.floor(Number(document.getElementById("bulkDeltaInput").value));
         const reason = document.getElementById("bulkReasonInput").value.trim();
-        if (!delta) {
-          showBanner("Indica un delta de monedas distinto de 0.");
-          return;
-        }
+        if (!delta) { showBanner("Indica un delta de monedas distinto de 0."); return; }
         try {
-          const res = await apiRequest("/admin/bulk-coins", {
-            method: "POST",
-            body: { delta_coins: delta, reason },
-          });
+          const res = await apiRequest("/admin/bulk-coins", { method: "POST", body: { delta_coins: delta, reason } });
           showBanner(`Aplicado a ${res.affected_count ?? 0} usuarios`, true);
           setTimeout(hideBanner, 2200);
-        } catch (err) {
-          showBanner(`Error en bulk coins: ${err.message}`);
-        }
+        } catch (err) { showBanner(`Error en bulk coins: ${err.message}`); }
       });
 
-      // 10. Enlaces de referido y deep-links compatibles con parseStartPayload
       function buildCustomDeepLink() {
         const uid = appState.user?.telegram_id || tgUser?.id;
         if (!uid) return "";
         const kind = document.getElementById("refKindSelect").value;
         const target = document.getElementById("refTargetInput").value.trim();
-        if (kind === "list" && target) {
-          return `https://t.me/${BOT_USERNAME}?start=list_${encodeURIComponent(target)}_ref_${uid}`;
-        }
-        if (kind === "channel" && target) {
-          return `https://t.me/${BOT_USERNAME}?start=ch_${encodeURIComponent(target)}_ref_${uid}`;
-        }
+        if (kind === "list" && target) return `https://t.me/${BOT_USERNAME}?start=list_${encodeURIComponent(target)}_ref_${uid}`;
+        if (kind === "channel" && target) return `https://t.me/${BOT_USERNAME}?start=ch_${encodeURIComponent(target)}_ref_${uid}`;
         return appState.deepLinks?.user || `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
       }
 
       function syncDeepLinkPreview() {
-        const el = document.getElementById("refLinkPreview");
-        const link = buildCustomDeepLink();
-        el.textContent = link || "Sin ID de Telegram detectado";
+        document.getElementById("refLinkPreview").textContent = buildCustomDeepLink() || "Sin ID de Telegram detectado";
       }
 
       document.getElementById("refKindSelect").addEventListener("change", syncDeepLinkPreview);
@@ -2093,37 +2182,23 @@
 
       async function copyTextSafe(text, okMsg) {
         if (!text) return;
-        try {
-          await navigator.clipboard.writeText(text);
-          showBanner(okMsg, true);
-          setTimeout(hideBanner, 1800);
-        } catch {
-          showBanner(text, true);
-        }
+        try { await navigator.clipboard.writeText(text); showBanner(okMsg, true); setTimeout(hideBanner, 1800); }
+        catch { showBanner(text, true); }
       }
 
       document.getElementById("copyRefBtn").addEventListener("click", () => {
         const uid = appState.user?.telegram_id || tgUser?.id;
-        const link = appState.deepLinks?.user || (uid ? `https://t.me/${BOT_USERNAME}?start=ref_${uid}` : "");
-        copyTextSafe(link, "Enlace de referido copiado");
+        copyTextSafe(appState.deepLinks?.user || (uid ? `https://t.me/${BOT_USERNAME}?start=ref_${uid}` : ""), "Enlace de referido copiado");
       });
-
-      document.getElementById("copyCustomRefBtn").addEventListener("click", () => {
-        copyTextSafe(buildCustomDeepLink(), "Deep-link copiado");
-      });
-
+      document.getElementById("copyCustomRefBtn").addEventListener("click", () => copyTextSafe(buildCustomDeepLink(), "Deep-link copiado"));
       document.getElementById("shareCustomRefBtn").addEventListener("click", () => {
         const link = buildCustomDeepLink();
         if (!link) return;
         const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}`;
-        if (tg && typeof tg.openTelegramLink === "function") {
-          tg.openTelegramLink(shareUrl);
-        } else {
-          copyTextSafe(link, "Enlace listo para compartir");
-        }
+        if (tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(shareUrl);
+        else copyTextSafe(link, "Enlace listo para compartir");
       });
 
-      // 11. Bootstrap + enriquecimiento con /me
       async function loadMiniAppData() {
         renderTelegramIdentity(tgUser, "free");
         syncDeepLinkPreview();
@@ -2140,17 +2215,12 @@
           hideBanner();
           const res = await fetch(API_ENDPOINT, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Telegram-Init-Data": initData,
-            },
+            headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData },
             body: JSON.stringify({ initData, action: "bootstrap" }),
           });
-
           const raw = await res.json().catch(() => ({}));
           if (!res.ok || raw.ok === false) {
-            const detail = raw.error || raw.message || `HTTP ${res.status}`;
-            showBanner(`Error de configuración en promo_miniapp_api: ${detail}`);
+            showBanner(`Error de configuración en promo_miniapp_api: ${raw.error || raw.message || `HTTP ${res.status}`}`);
             return;
           }
 
@@ -2177,9 +2247,7 @@
           document.getElementById("metricKarma").textContent = String(profile.karma_points ?? profile.karma ?? payload.karma ?? "0");
           document.getElementById("metricStreak").textContent = String(profile.streak_days ?? payload.streak ?? "0");
           document.getElementById("metricCoins").textContent = String(profile.coins_balance ?? "0");
-          document.getElementById("metricChannels").textContent = String(
-            Array.isArray(payload.channels) ? payload.channels.length : (payload.channels_count ?? "0"),
-          );
+          document.getElementById("metricChannels").textContent = String(Array.isArray(payload.channels) ? payload.channels.length : (payload.channels_count ?? "0"));
 
           renderList("campaignsList", payload.campaigns, "Sin campañas activas", "Aún no hay envíos programados.");
           renderList("rankingsList", payload.rankings, "Sin ranking disponible", "Se actualizará en el próximo digest.");
@@ -2200,14 +2268,12 @@
               renderLevelAndSlots();
               syncDeepLinkPreview();
               document.getElementById("metricCoins").textContent = String(me.user.coins_balance ?? "0");
-              if (me.vote_progress) {
-                document.getElementById("metricVotes").textContent = `${me.vote_progress.used_today ?? 0}/${me.vote_progress.limit_today ?? 1}`;
-              }
-              if (me.favorites_progress) {
-                document.getElementById("metricFavs").textContent = `${me.favorites_progress.used ?? 0}/${me.favorites_progress.limit ?? 10}`;
-              }
+              if (me.vote_progress) document.getElementById("metricVotes").textContent = `${me.vote_progress.used_today ?? 0}/${me.vote_progress.limit_today ?? 1}`;
+              if (me.favorites_progress) document.getElementById("metricFavs").textContent = `${me.favorites_progress.used ?? 0}/${me.favorites_progress.limit ?? 10}`;
             })
             .catch(() => {});
+
+          loadTelemetry();
 
           showBanner("Sincronizado con promo_miniapp_api", true);
           setTimeout(hideBanner, 2400);
