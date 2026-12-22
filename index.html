@@ -2,7 +2,7 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CreceGram — Promo Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
@@ -1099,12 +1099,13 @@
 
       <div class="hero-card">
         <h3 class="cyber-title">Afiliados y Deep-Links</h3>
-        <p class="cyber-subtitle">Genera enlaces con atribución compatible con <code>ref_</code>, <code>list_</code> y <code>ch_</code> del webhook.</p>
+        <p class="cyber-subtitle">Genera enlaces con atribución compatible con <code>ref_</code>, <code>list_</code>, <code>join_</code> y <code>ch_</code> del webhook.</p>
         <div class="form-grid">
           <div class="form-row-2">
             <select id="refKindSelect" class="cyber-select">
               <option value="user">Usuario (ref_id)</option>
               <option value="list">Lista (list_slug_ref_id)</option>
+              <option value="join">Entrada lista (join_slug_ref_id)</option>
               <option value="channel">Canal (ch_id_ref_id)</option>
             </select>
             <input id="refTargetInput" class="cyber-input" type="text" placeholder="Slug lista o ID canal (si aplica)" />
@@ -1481,6 +1482,10 @@
           .replace(/"/g, "&quot;");
       }
 
+      function getUserCoinsBalance() {
+        return Math.max(0, Number(appState.user?.coins_balance ?? 0));
+      }
+
       function renderFavoritesMetric() {
         const el = document.getElementById("metricFavs");
         if (!el) return;
@@ -1523,9 +1528,14 @@
             avatarFallback.style.display = "none";
           };
           avatarImg.onerror = () => {
+            avatarImg.removeAttribute("src");
             avatarImg.style.display = "none";
             avatarFallback.style.display = "flex";
           };
+        } else {
+          avatarImg.removeAttribute("src");
+          avatarImg.style.display = "none";
+          avatarFallback.style.display = "flex";
         }
 
         applyPlanBadge((planTierFromApi || "free").toLowerCase());
@@ -1547,6 +1557,7 @@
 
         document.getElementById("sendP2pBtn").disabled = !isPro;
         renderLevelAndSlots();
+        renderModularCarousel(appState.modularCatalog);
       }
 
       function renderLevelAndSlots() {
@@ -1584,7 +1595,7 @@
           .join("");
       }
 
-      // Renderizado completo de GET /me/telemetry (conserva datos de bootstrap si vienen vacíos)
+      // Renderizado normalizado de GET /me/telemetry
       function renderTelemetry(telemetry) {
         if (!telemetry || typeof telemetry !== "object") return;
         appState.telemetry = telemetry;
@@ -1607,25 +1618,41 @@
         const hrs = pro.hours_remaining !== null && pro.hours_remaining !== undefined ? Number(pro.hours_remaining) : null;
         document.getElementById("proRemainingText").textContent =
           hrs !== null && !Number.isNaN(hrs) ? `Restante: ${hrs > 0 ? `${hrs}h` : "0h"}` : "Restante: —";
+        const alertLevel = String(pro.alert_level || "none");
+        const warn3d = Boolean(pro.warn_3d_sent || alertLevel === "72h" || alertLevel === "24h");
+        const warn24h = Boolean(pro.warn_24h_sent || alertLevel === "24h");
         document.getElementById("proWarnsText").textContent =
-          `Avisos: 72h ${pro.warn_3d_sent ? "enviado" : "pend."} · 24h ${pro.warn_24h_sent ? "enviado" : "pend."}`;
+          `Avisos: 72h ${warn3d ? "enviado" : "pend."} · 24h ${warn24h ? "enviado" : "pend."}`;
         document.getElementById("proPausedListsText").textContent =
           `Listas paused_expired: ${Number(pro.paused_expired_lists ?? 0)}`;
 
-        // 2. Widget Domingo Épico
+        // 2. Widget Domingo Épico (contrato actual + extendido)
         const epic = telemetry.weekly_epic || {};
         document.getElementById("epicCycleSub").textContent = epic.cycle_key
           ? `Ciclo activo: ${epic.cycle_key}`
-          : "Sin ciclo activo";
+          : (epic.cycle_label ? `Ciclo: ${epic.cycle_label}` : "Sin ciclo activo");
+
+        const epicStatus = String(epic.status || "open").toLowerCase();
+        const isEpicOpen = epic.enabled === true || epicStatus === "open" || epicStatus === "active";
         const epicPill = document.getElementById("epicStatusPill");
-        epicPill.textContent = epic.enabled ? String(epic.status || "OPEN").toUpperCase() : "OFF";
-        epicPill.className = `pill-neon ${epic.enabled && epic.status === "open" ? "ok" : "warn"}`;
-        document.getElementById("epicReqs").textContent =
-          `${epic.min_account_age_days ?? 0}d · ${epic.min_channels_count ?? 0}ch · ${epic.min_weekly_views ?? 0}v`;
-        document.getElementById("epicRatio").textContent = `${epic.coins_per_1000_views ?? 0} / 1k`;
-        const warmups = Array.isArray(epic.warmup_hours_utc) ? epic.warmup_hours_utc : [];
+        epicPill.textContent = epic.enabled === false ? "OFF" : epicStatus.toUpperCase();
+        epicPill.className = `pill-neon ${isEpicOpen ? "ok" : "warn"}`;
+
+        if (epic.min_account_age_days !== undefined || epic.min_channels_count !== undefined) {
+          document.getElementById("epicReqs").textContent =
+            `${epic.min_account_age_days ?? 0}d · ${epic.min_channels_count ?? 0}ch · ${epic.min_weekly_views ?? 0}v`;
+        } else {
+          document.getElementById("epicReqs").textContent = `Mín. ${Number(epic.min_views_required ?? 1000)} v`;
+        }
+
+        const ratio = epic.coins_per_1000_views ?? epic.reward_rate_per_1k_views ?? 0;
+        document.getElementById("epicRatio").textContent = `${ratio} / 1k`;
+
+        const warmups = Array.isArray(epic.warmup_hours_utc)
+          ? epic.warmup_hours_utc
+          : (Array.isArray(epic.warmup_windows_utc) ? epic.warmup_windows_utc : []);
         document.getElementById("epicWarmup").textContent = warmups.length
-          ? warmups.map((h) => `${String(h).padStart(2, "0")}:00`).join(", ")
+          ? warmups.map((h) => (String(h).includes(":") ? String(h) : `${String(h).padStart(2, "0")}:00`)).join(", ")
           : "—";
 
         // 3. Salud y delta de canales
@@ -1649,10 +1676,10 @@
           }).join("");
         }
 
-        // 4. Tasa de entrega de campañas (LOOP / SINGLE)
-        const campaigns = Array.isArray(telemetry.campaigns_telemetry) ? telemetry.campaigns_telemetry : [];
-        if (campaigns.length) {
-          document.getElementById("campaignsList").innerHTML = campaigns.map((c) => {
+        // 4. Tasa de entrega de campañas (array o resumen agregado)
+        const campRaw = telemetry.campaigns_telemetry;
+        if (Array.isArray(campRaw) && campRaw.length) {
+          document.getElementById("campaignsList").innerHTML = campRaw.map((c) => {
             const sent = Number(c.sent_count ?? 0);
             const failed = Number(c.failed_count ?? 0);
             const total = sent + failed;
@@ -1670,6 +1697,19 @@
               </div>
             `;
           }).join("");
+        } else if (campRaw && typeof campRaw === "object" && Number(campRaw.total ?? 0) > 0) {
+          const sent = Number(campRaw.sent_count ?? 0);
+          const failed = Number(campRaw.failed_count ?? 0);
+          const rate = Number(campRaw.delivery_rate_pct ?? 100).toFixed(1);
+          document.getElementById("campaignsList").innerHTML = `
+            <div class="data-item">
+              <div>
+                <strong>Resumen de campañas (${Number(campRaw.active ?? 0)}/${Number(campRaw.total ?? 0)} activas)</strong>
+                <span>Enviados: ${sent} · Fallidos: ${failed}</span>
+              </div>
+              <span class="pill-neon ${Number(rate) >= 90 ? "ok" : "warn"}">${rate}%</span>
+            </div>
+          `;
         }
 
         // 5. Horarios en UTC de digests configurados
@@ -1685,7 +1725,7 @@
                     <strong>${escapeHtml(d.title || d.digest_mode)}</strong>
                     <span>${escapeHtml(times)} · ${Number(d.sends_per_day ?? 1)}/día</span>
                   </div>
-                  <span class="pill-neon">${escapeHtml(d.digest_mode)}</span>
+                  <span class="pill-neon ${d.is_enabled === false ? "warn" : "ok"}">${escapeHtml(d.digest_mode)}</span>
                 </div>
               `;
             }).join("")
@@ -1999,33 +2039,43 @@
         document.getElementById("discountPreviewPill").textContent = `Dto. volumen: ${pct}%`;
         return { qty, pct };
       }
-      document.getElementById("modularQtyInput").addEventListener("input", calcDiscountPreview);
+
+      document.getElementById("modularQtyInput").addEventListener("input", () => {
+        calcDiscountPreview();
+        renderModularCarousel(appState.modularCatalog);
+      });
 
       function renderModularCarousel(items) {
         const { qty, pct } = calcDiscountPreview();
+        const balance = getUserCoinsBalance();
         const modEl = document.getElementById("modularCatalogCarousel");
         modEl.innerHTML = items.map((item) => {
           const unit = Number(item.unit_base_coins ?? 100);
           const total = Math.max(1, Math.round(unit * qty * (1 - pct / 100)));
+          const canAfford = balance >= total;
           return `
             <article class="shop-card-3x">
               <div>
                 <strong>${escapeHtml(item.title || item.item_key)}</strong>
-                <span class="meta">Scope: ${escapeHtml(item.scope || "user")}</span>
+                <span class="meta">Scope: ${escapeHtml(item.scope || "user")} · Saldo: ${balance}</span>
                 <span class="price-tag">${total} coin</span>
               </div>
-              <button class="btn-mini" type="button" data-buy-key="${escapeHtml(item.item_key)}">Ampliar</button>
+              <button class="btn-mini" type="button" data-buy-key="${escapeHtml(item.item_key)}" data-buy-cost="${total}" ${canAfford ? "" : "disabled"}>
+                ${canAfford ? "Ampliar" : "Sin saldo"}
+              </button>
             </article>
           `;
         }).join("");
-        modEl.querySelectorAll("[data-buy-key]").forEach((btn) => btn.addEventListener("click", () => handleModularBuy(btn.dataset.buyKey)));
+        modEl.querySelectorAll("[data-buy-key]").forEach((btn) => {
+          btn.addEventListener("click", () => handleModularBuy(btn.dataset.buyKey, Number(btn.dataset.buyCost || 0)));
+        });
       }
 
       function renderXtrCarousel(proPlans, coinPacks) {
         const xtrEl = document.getElementById("xtrCatalogCarousel");
         const rows = [
-          ...proPlans.map((p) => ({ key: p.key || "pro_1m", payload: p.payload || `pro:${p.key || "pro_1m"}`, label: p.label, sub: `${p.days} días PRO`, badge: `${p.stars} ⭐`, isPro: true })),
-          ...coinPacks.map((c) => ({ key: c.key || "coins_100", payload: c.payload || `coins:${c.key || "coins_100"}`, label: c.label, sub: `+${c.coins} monedas`, badge: `${c.stars} ⭐`, isPro: false })),
+          ...proPlans.map((p) => ({ key: p.key || "pro_1m", payload: p.payload || `pro:${p.key || "pro_1m"}`, label: p.label, sub: `${p.days} días PRO`, badge: `${p.stars} XTR`, isPro: true })),
+          ...coinPacks.map((c) => ({ key: c.key || "coins_100", payload: c.payload || `coins:${c.key || "coins_100"}`, label: c.label, sub: `+${c.coins} monedas`, badge: `${c.stars} XTR`, isPro: false })),
         ];
         xtrEl.innerHTML = rows.map((r, idx) => `
           <article class="shop-card-3x ${r.isPro ? "pro-card" : ""}">
@@ -2049,11 +2099,11 @@
           await apiRequest("/shop/xtr-invoice", { method: "POST", body: { item_key: item.key, payload: item.payload } });
           showBanner(`Factura XTR enviada al chat (${item.label})`, true);
           setTimeout(hideBanner, 2400);
-        } catch {
+        } catch (err) {
           const cmd = item.key.startsWith("pro_") ? "pro" : "recargar";
           const botUrl = `https://t.me/${BOT_USERNAME}?start=${cmd}`;
           if (tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(botUrl);
-          else showBanner(`Usa /${cmd} en @${BOT_USERNAME} para pagar con Stars`, true);
+          else showBanner(`Factura no enviada (${err.message}). Usa /${cmd} en @${BOT_USERNAME}`, false);
         }
       }
 
@@ -2077,8 +2127,13 @@
         }
       }
 
-      async function handleModularBuy(itemKey) {
+      async function handleModularBuy(itemKey, expectedCost) {
         const qty = Math.max(1, Math.min(20, Math.floor(Number(document.getElementById("modularQtyInput").value || 1))));
+        const balance = getUserCoinsBalance();
+        if (expectedCost > 0 && balance < expectedCost) {
+          showBanner(`Saldo insuficiente (${balance} / ${expectedCost} monedas).`);
+          return;
+        }
         const item = appState.modularCatalog.find((x) => x.item_key === itemKey);
         try {
           const res = await apiRequest("/shop/modular-buy", { method: "POST", body: { item_key: itemKey, quantity: qty } });
@@ -2091,6 +2146,7 @@
             else if (item && item.slot_field) appState.user[item.slot_field] = Number(appState.user[item.slot_field] || 0) + Number(item.slot_delta || 1) * qty;
           }
           renderLevelAndSlots();
+          renderModularCarousel(appState.modularCatalog);
           showBanner(`Límite ampliado (${itemKey} x${qty})`, true);
           setTimeout(hideBanner, 2200);
         } catch (err) {
@@ -2102,7 +2158,7 @@
         const recipientId = Number(document.getElementById("p2pRecipientInput").value);
         const amount = Math.floor(Number(document.getElementById("p2pAmountInput").value));
         const senderId = Number(appState.user?.telegram_id || tgUser?.id || 0);
-        const balance = Number(appState.user?.coins_balance ?? 0);
+        const balance = getUserCoinsBalance();
         if (!recipientId || amount <= 0) { showBanner("Indica un Telegram ID válido y una cantidad mayor que 0."); return; }
         if (senderId && recipientId === senderId) { showBanner("No puedes enviarte monedas a ti mismo."); return; }
         if (balance < amount) { showBanner(`Saldo insuficiente (${balance} monedas).`); return; }
@@ -2111,6 +2167,7 @@
           if (res.balance_after !== undefined) {
             document.getElementById("metricCoins").textContent = String(res.balance_after);
             if (appState.user) appState.user.coins_balance = res.balance_after;
+            renderModularCarousel(appState.modularCatalog);
           }
           showBanner(`Enviadas ${amount} monedas P2P`, true);
           setTimeout(hideBanner, 2200);
@@ -2194,6 +2251,7 @@
         const kind = document.getElementById("refKindSelect").value;
         const target = document.getElementById("refTargetInput").value.trim();
         if (kind === "list" && target) return `https://t.me/${BOT_USERNAME}?start=list_${encodeURIComponent(target)}_ref_${uid}`;
+        if (kind === "join" && target) return `https://t.me/${BOT_USERNAME}?start=join_${encodeURIComponent(target)}_ref_${uid}`;
         if (kind === "channel" && target) return `https://t.me/${BOT_USERNAME}?start=ch_${encodeURIComponent(target)}_ref_${uid}`;
         return appState.deepLinks?.user || `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
       }
@@ -2267,6 +2325,7 @@
           applyViewMode(profile.view_mode || "explorer", false);
           applySuperAdminVisibility(Boolean(profile.is_super_admin));
           renderLevelAndSlots();
+          renderModularCarousel(appState.modularCatalog);
           syncDeepLinkPreview();
 
           document.getElementById("metricKarma").textContent = String(profile.karma_points ?? profile.karma ?? payload.karma ?? "0");
@@ -2291,6 +2350,7 @@
               applyViewMode(me.user.view_mode || "explorer", false);
               applySuperAdminVisibility(Boolean(me.user.is_super_admin));
               renderLevelAndSlots();
+              renderModularCarousel(appState.modularCatalog);
               syncDeepLinkPreview();
               document.getElementById("metricCoins").textContent = String(me.user.coins_balance ?? "0");
               if (me.vote_progress) document.getElementById("metricVotes").textContent = `${me.vote_progress.used_today ?? 0}/${me.vote_progress.limit_today ?? 1}`;
